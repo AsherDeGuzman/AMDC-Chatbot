@@ -1,0 +1,4 @@
+Synthetic fixture only. This text is not an official WHO publication and must never be presented as clinical guidance.
+
+Example topic: health education terminology.
+Example section: plain-language definitions should be checked against an approved source before patient-facing use.

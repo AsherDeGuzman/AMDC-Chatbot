@@ -1,0 +1,1442 @@
+﻿AMDC WHO HEALTH-TOPIC SOURCE INVENTORY
+Generated: 2026-11-24
+Source index: https://www.who.int/health-topics
+Topic count: 205
+Status: source inventory only; all entries are draft and require topic-level review before retrieval.
+Scope note: this file records official source pages. It does not reproduce the WHO website or claim that each page contains Overview, Impact, or Quality care sections.
+
+TOPIC 1: Abortion
+Source URL: https://www.who.int/health-topics/abortion
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 2: Abuse of older people
+Source URL: https://www.who.int/health-topics/abuse-of-older-people
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 3: Addictive behaviour
+Source URL: https://www.who.int/health-topics/addictive-behaviour
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 4: Adolescent health
+Source URL: https://www.who.int/health-topics/adolescent-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 5: Ageing
+Source URL: https://www.who.int/health-topics/ageing
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 6: Ageism
+Source URL: https://www.who.int/health-topics/ageism
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 7: Air pollution
+Source URL: https://www.who.int/health-topics/air-pollution
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 8: Alcohol
+Source URL: https://www.who.int/health-topics/alcohol
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 9: Anaemia
+Source URL: https://www.who.int/health-topics/anaemia
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 10: Antimicrobial resistance
+Source URL: https://www.who.int/health-topics/antimicrobial-resistance
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 11: Assistive technology
+Source URL: https://www.who.int/health-topics/assistive-technology
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 12: Behavioural sciences
+Source URL: https://www.who.int/health-topics/behavioural-sciences
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 13: Biological weapons
+Source URL: https://www.who.int/health-topics/biological-weapons
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 14: Biologicals
+Source URL: https://www.who.int/health-topics/biologicals
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 15: Blood products
+Source URL: https://www.who.int/health-topics/blood-products
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 16: Blood transfusion safety
+Source URL: https://www.who.int/health-topics/blood-transfusion-safety
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 17: Brain health
+Source URL: https://www.who.int/health-topics/brain-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 18: Breastfeeding
+Source URL: https://www.who.int/health-topics/breastfeeding
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 19: Buruli ulcer  (Mycobacterium ulcerans infection)
+Source URL: https://www.who.int/health-topics/buruli-ulcer
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 20: Cancer
+Source URL: https://www.who.int/health-topics/cancer
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 21: Cardiovascular diseases
+Source URL: https://www.who.int/health-topics/cardiovascular-diseases
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 22: Cervical cancer
+Source URL: https://www.who.int/health-topics/cervical-cancer
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 23: Chagas disease (American trypanosomiasis)
+Source URL: https://www.who.int/health-topics/chagas-disease
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 24: Chemical incidents
+Source URL: https://www.who.int/health-topics/chemical-incidents
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 25: Chemical safety
+Source URL: https://www.who.int/health-topics/chemical-safety
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 26: Chikungunya
+Source URL: https://www.who.int/health-topics/chikungunya
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 27: Child growth
+Source URL: https://www.who.int/health-topics/child-growth
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 28: Child health
+Source URL: https://www.who.int/health-topics/child-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 29: Childhood cancer
+Source URL: https://www.who.int/health-topics/childhood-cancer
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 30: Children's environmental health
+Source URL: https://www.who.int/health-topics/children-environmental-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 31: Cholera
+Source URL: https://www.who.int/health-topics/cholera
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 32: Chronic respiratory diseases
+Source URL: https://www.who.int/health-topics/chronic-respiratory-diseases
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 33: Climate change
+Source URL: https://www.who.int/health-topics/climate-change
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 34: Clinical trials
+Source URL: https://www.who.int/health-topics/clinical-trials
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 35: Commercial determinants of health
+Source URL: https://www.who.int/health-topics/commercial-determinants-of-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 36: Common goods for health
+Source URL: https://www.who.int/health-topics/common-goods-for-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 37: Complementary feeding
+Source URL: https://www.who.int/health-topics/complementary-feeding
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 38: Congenital disorders
+Source URL: https://www.who.int/health-topics/congenital-anomalies
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 39: Contraception
+Source URL: https://www.who.int/health-topics/contraception
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 40: Coronavirus disease (COVID-19)
+Source URL: https://www.who.int/health-topics/coronavirus
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 41: Crimean-Congo haemorrhagic fever
+Source URL: https://www.who.int/health-topics/crimean-congo-haemorrhagic-fever
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 42: Deafness and hearing loss
+Source URL: https://www.who.int/health-topics/hearing-loss
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 43: Deliberate events
+Source URL: https://www.who.int/health-topics/deliberate-events
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 44: Dementia
+Source URL: https://www.who.int/health-topics/dementia
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 45: Dengue and severe dengue
+Source URL: https://www.who.int/health-topics/dengue-and-severe-dengue
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 46: Depression
+Source URL: https://www.who.int/health-topics/depression
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 47: Diabetes
+Source URL: https://www.who.int/health-topics/diabetes
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 48: Diagnostics
+Source URL: https://www.who.int/health-topics/diagnostics
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 49: Diarrhoea
+Source URL: https://www.who.int/health-topics/diarrhoea
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 50: Digital health
+Source URL: https://www.who.int/health-topics/digital-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 51: Diphtheria
+Source URL: https://www.who.int/health-topics/diphtheria
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 52: Disability
+Source URL: https://www.who.int/health-topics/disability
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 53: Dracunculiasis (Guinea-worm disease)
+Source URL: https://www.who.int/health-topics/dracunculiasis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 54: Drought
+Source URL: https://www.who.int/health-topics/drought
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 55: Drowning
+Source URL: https://www.who.int/health-topics/drowning
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 56: Drugs (psychoactive)
+Source URL: https://www.who.int/health-topics/drugs-psychoactive
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 57: Earthquakes
+Source URL: https://www.who.int/health-topics/earthquakes
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 58: Ebola disease
+Source URL: https://www.who.int/health-topics/ebola
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 59: Echinococcosis
+Source URL: https://www.who.int/health-topics/echinococcosis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 60: Electromagnetic fields
+Source URL: https://www.who.int/health-topics/electromagnetic-fields
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 61: Emergency and critical care
+Source URL: https://www.who.int/health-topics/emergency-care
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 62: Energy and health
+Source URL: https://www.who.int/health-topics/energy-and-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 63: Environmental health
+Source URL: https://www.who.int/health-topics/environmental-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 64: Epilepsy
+Source URL: https://www.who.int/health-topics/epilepsy
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 65: Eye care, vision impairment and blindness
+Source URL: https://www.who.int/health-topics/blindness-and-vision-loss
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 66: Female genital mutilation
+Source URL: https://www.who.int/health-topics/female-genital-mutilation
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 67: Financial protection
+Source URL: https://www.who.int/health-topics/financial-protection
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 68: Floods
+Source URL: https://www.who.int/health-topics/floods
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 69: Food fortification
+Source URL: https://www.who.int/health-topics/food-fortification
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 70: Food safety
+Source URL: https://www.who.int/health-topics/food-safety
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 71: Foodborne diseases
+Source URL: https://www.who.int/health-topics/foodborne-diseases
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 72: Foodborne trematode infections
+Source URL: https://www.who.int/health-topics/foodborne-trematode-infections
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 73: Gender and health
+Source URL: https://www.who.int/health-topics/gender
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 74: Genomics
+Source URL: https://www.who.int/health-topics/genomics
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 75: Global health ethics
+Source URL: https://www.who.int/health-topics/ethics-and-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 76: Group B Streptococcus (GBS)
+Source URL: https://www.who.int/health-topics/group-b-streptococcus
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 77: Hantavirus
+Source URL: https://www.who.int/health-topics/hantavirus
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 78: Health accounts
+Source URL: https://www.who.int/health-topics/health-accounts
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 79: Health budget
+Source URL: https://www.who.int/health-topics/health-budget
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 80: Health economics
+Source URL: https://www.who.int/health-topics/health-economics
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 81: Health equity
+Source URL: https://www.who.int/health-topics/health-equity
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 82: Health financing
+Source URL: https://www.who.int/health-topics/health-financing
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 83: Health impact assessment
+Source URL: https://www.who.int/health-topics/health-impact-assessment
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 84: Health Laws
+Source URL: https://www.who.int/health-topics/health-laws
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 85: Health promoting schools
+Source URL: https://www.who.int/health-topics/health-promoting-schools
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 86: Health promotion
+Source URL: https://www.who.int/health-topics/health-promotion
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 87: Health security
+Source URL: https://www.who.int/health-topics/health-security
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 88: Health systems governance
+Source URL: https://www.who.int/health-topics/health-systems-governance
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 89: Health taxes
+Source URL: https://www.who.int/health-topics/health-taxes
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 90: Health technology assessment
+Source URL: https://www.who.int/health-topics/health-technology-assessment
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 91: Health workforce
+Source URL: https://www.who.int/health-topics/health-workforce
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 92: Healthy diet
+Source URL: https://www.who.int/health-topics/healthy-diet
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 93: Heatwaves
+Source URL: https://www.who.int/health-topics/heatwaves
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 94: Hendra virus infection
+Source URL: https://www.who.int/health-topics/hendra-virus-infection
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 95: Hepatitis
+Source URL: https://www.who.int/health-topics/hepatitis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 96: HIV
+Source URL: https://www.who.int/health-topics/hiv-aids
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 97: Hospitals
+Source URL: https://www.who.int/health-topics/hospitals
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 98: Human African trypanosomiasis (sleeping sickness)
+Source URL: https://www.who.int/health-topics/human-african-trypanosomiasis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 99: Human genome editing
+Source URL: https://www.who.int/health-topics/human-genome-editing
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 100: Human rights
+Source URL: https://www.who.int/health-topics/human-rights
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 101: Hypertension
+Source URL: https://www.who.int/health-topics/hypertension
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 102: In vitro diagnostics
+Source URL: https://www.who.int/health-topics/in-vitro-diagnostics
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 103: Infant nutrition
+Source URL: https://www.who.int/health-topics/infant-nutrition
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 104: Infection prevention and control
+Source URL: https://www.who.int/health-topics/infection-prevention-and-control
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 105: Infertility
+Source URL: https://www.who.int/health-topics/infertility
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 106: Influenza (avian and other zoonotic)
+Source URL: https://www.who.int/health-topics/influenza-avian-and-other-zoonotic
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 107: Influenza (seasonal)
+Source URL: https://www.who.int/health-topics/influenza-seasonal
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 108: Infodemic
+Source URL: https://www.who.int/health-topics/infodemic
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 109: Intellectual property and trade
+Source URL: https://www.who.int/health-topics/intellectual-property
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 110: International Health Regulations
+Source URL: https://www.who.int/health-topics/international-health-regulations
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 111: Landslides
+Source URL: https://www.who.int/health-topics/landslides
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 112: Lassa fever
+Source URL: https://www.who.int/health-topics/lassa-fever
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 113: Lead poisoning
+Source URL: https://www.who.int/health-topics/lead-poisoning
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 114: Leishmaniasis
+Source URL: https://www.who.int/health-topics/leishmaniasis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 115: Leprosy (Hansen disease)
+Source URL: https://www.who.int/health-topics/leprosy
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 116: Lung health
+Source URL: https://www.who.int/health-topics/lung-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 117: Lymphatic filariasis (Elephantiasis)
+Source URL: https://www.who.int/health-topics/lymphatic-filariasis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 118: Malaria
+Source URL: https://www.who.int/health-topics/malaria
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 119: Malnutrition
+Source URL: https://www.who.int/health-topics/malnutrition
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 120: Marburg virus disease
+Source URL: https://www.who.int/health-topics/marburg-virus-disease
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 121: Maternal health
+Source URL: https://www.who.int/health-topics/maternal-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 122: Measles
+Source URL: https://www.who.int/health-topics/measles
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 123: Medical devices
+Source URL: https://www.who.int/health-topics/medical-devices
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 124: Medicines
+Source URL: https://www.who.int/health-topics/medicines
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 125: Meningitis
+Source URL: https://www.who.int/health-topics/meningitis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 126: Menopause
+Source URL: https://www.who.int/health-topics/menopause
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 127: Mental health
+Source URL: https://www.who.int/health-topics/mental-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 128: Micronutrients
+Source URL: https://www.who.int/health-topics/micronutrients
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 129: Middle East respiratory syndrome coronavirus (MERS-CoV)
+Source URL: https://www.who.int/health-topics/middle-east-respiratory-syndrome-coronavirus-mers
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 130: Mpox
+Source URL: https://www.who.int/health-topics/mpox
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 131: Mycetoma, chromoblastomycosis and other deep mycoses
+Source URL: https://www.who.int/health-topics/mycetoma-chromoblastomycosis-and-other-deep-mycoses
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 132: Neglected tropical diseases
+Source URL: https://www.who.int/health-topics/neglected-tropical-diseases
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 133: Newborn health
+Source URL: https://www.who.int/health-topics/newborn-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 134: Nipah virus infection
+Source URL: https://www.who.int/health-topics/nipah-virus-infection
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 135: Noncommunicable diseases
+Source URL: https://www.who.int/health-topics/noncommunicable-diseases
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 136: Nursing and midwifery
+Source URL: https://www.who.int/health-topics/nursing
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 137: Nutrition
+Source URL: https://www.who.int/health-topics/nutrition
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 138: Obesity
+Source URL: https://www.who.int/health-topics/obesity
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 139: Occupational health
+Source URL: https://www.who.int/health-topics/occupational-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 140: Onchocerciasis (river blindness)
+Source URL: https://www.who.int/health-topics/onchocerciasis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 141: One Health
+Source URL: https://www.who.int/health-topics/one-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 142: Oral health
+Source URL: https://www.who.int/health-topics/oral-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 143: Oxygen
+Source URL: https://www.who.int/health-topics/oxygen
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 144: Palliative care
+Source URL: https://www.who.int/health-topics/palliative-care
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 145: Patient safety
+Source URL: https://www.who.int/health-topics/patient-safety
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 146: Pertussis
+Source URL: https://www.who.int/health-topics/pertussis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 147: Physical activity
+Source URL: https://www.who.int/health-topics/physical-activity
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 148: Plague
+Source URL: https://www.who.int/health-topics/plague
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 149: Pneumonia
+Source URL: https://www.who.int/health-topics/pneumonia
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 150: Poliomyelitis (polio)
+Source URL: https://www.who.int/health-topics/poliomyelitis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 151: Primary health care
+Source URL: https://www.who.int/health-topics/primary-health-care
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 152: Quality of care
+Source URL: https://www.who.int/health-topics/quality-of-care
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 153: Rabies
+Source URL: https://www.who.int/health-topics/rabies
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 154: Radiation
+Source URL: https://www.who.int/health-topics/radiation
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 155: Radiation emergencies
+Source URL: https://www.who.int/health-topics/radiation-emergencies
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 156: Radon
+Source URL: https://www.who.int/health-topics/radon
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 157: Refugee and migrant health
+Source URL: https://www.who.int/health-topics/refugee-and-migrant-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 158: Rehabilitation
+Source URL: https://www.who.int/health-topics/rehabilitation
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 159: Research
+Source URL: https://www.who.int/health-topics/research
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 160: Respiratory syncytial virus
+Source URL: https://www.who.int/health-topics/respiratory-syncytial-virus
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 161: Rift Valley fever
+Source URL: https://www.who.int/health-topics/rift-valley-fever
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 162: Road traffic injuries
+Source URL: https://www.who.int/health-topics/road-safety
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 163: Scabies
+Source URL: https://www.who.int/health-topics/scabies
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 164: Schistosomiasis (Bilharzia)
+Source URL: https://www.who.int/health-topics/schistosomiasis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 165: Self-care for health and well-being
+Source URL: https://www.who.int/health-topics/self-care
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 166: Sepsis
+Source URL: https://www.who.int/health-topics/sepsis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 167: Severe Acute Respiratory Syndrome (SARS)
+Source URL: https://www.who.int/health-topics/severe-acute-respiratory-syndrome
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 168: Sexual and reproductive health and rights
+Source URL: https://www.who.int/health-topics/sexual-and-reproductive-health-and-rights
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 169: Sexual health
+Source URL: https://www.who.int/health-topics/sexual-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 170: Sexually transmitted infections (STIs)
+Source URL: https://www.who.int/health-topics/sexually-transmitted-infections
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 171: Smallpox
+Source URL: https://www.who.int/health-topics/smallpox
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 172: Snakebite envenoming
+Source URL: https://www.who.int/health-topics/snakebite
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 173: Social determinants of health
+Source URL: https://www.who.int/health-topics/social-determinants-of-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 174: Soil-transmitted helminthiases
+Source URL: https://www.who.int/health-topics/soil-transmitted-helminthiases
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 175: Stillbirth
+Source URL: https://www.who.int/health-topics/stillbirth
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 176: Substandard and falsified medical products
+Source URL: https://www.who.int/health-topics/substandard-and-falsified-medical-products
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 177: Suicide prevention
+Source URL: https://www.who.int/health-topics/suicide
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 178: Sustainable development
+Source URL: https://www.who.int/health-topics/sustainable-development
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 179: Syphilis
+Source URL: https://www.who.int/health-topics/syphilis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 180: Taeniasis and cysticercosis
+Source URL: https://www.who.int/health-topics/taeniasis-and-cysticercosis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 181: Tetanus
+Source URL: https://www.who.int/health-topics/tetanus
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 182: Tick-borne encephalitis
+Source URL: https://www.who.int/health-topics/tick-borne-encephalitis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 183: Tobacco
+Source URL: https://www.who.int/health-topics/tobacco
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 184: Trachoma
+Source URL: https://www.who.int/health-topics/trachoma
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 185: Traditional, Complementary and Integrative Medicine
+Source URL: https://www.who.int/health-topics/traditional-complementary-and-integrative-medicine
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 186: Transplantation
+Source URL: https://www.who.int/health-topics/transplantation
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 187: Travel and health
+Source URL: https://www.who.int/health-topics/travel-and-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 188: Tropical Cyclones
+Source URL: https://www.who.int/health-topics/tropical-cyclones
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 189: Tsunamis
+Source URL: https://www.who.int/health-topics/tsunamis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 190: Tuberculosis
+Source URL: https://www.who.int/health-topics/tuberculosis
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 191: Typhoid
+Source URL: https://www.who.int/health-topics/typhoid
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 192: Ultraviolet radiation
+Source URL: https://www.who.int/health-topics/ultraviolet-radiation
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 193: Universal health coverage
+Source URL: https://www.who.int/health-topics/universal-health-coverage
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 194: Urban health
+Source URL: https://www.who.int/health-topics/urban-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 195: Vaccines and immunization
+Source URL: https://www.who.int/health-topics/vaccines-and-immunization
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 196: Violence against children
+Source URL: https://www.who.int/health-topics/violence-against-children
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 197: Violence against women
+Source URL: https://www.who.int/health-topics/violence-against-women
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 198: Volcanic eruptions
+Source URL: https://www.who.int/health-topics/volcanic-eruptions
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 199: Water, sanitation and hygiene (WASH)
+Source URL: https://www.who.int/health-topics/water-sanitation-and-hygiene-wash
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 200: WHO Pandemic Agreement
+Source URL: https://www.who.int/health-topics/who-pandemic-agreement
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 201: Wildfires
+Source URL: https://www.who.int/health-topics/wildfires
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 202: Women's health
+Source URL: https://www.who.int/health-topics/women-s-health
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 203: Yaws (Endemic treponematoses)
+Source URL: https://www.who.int/health-topics/yaws
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 204: Yellow fever
+Source URL: https://www.who.int/health-topics/yellow-fever
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
+TOPIC 205: Zika virus disease
+Source URL: https://www.who.int/health-topics/zika-virus-disease
+Overview: Review and summarize the official source page at the URL above.
+Impact: Review the official source page for health, population, or service impact evidence; do not infer missing claims.
+Quality care: Review the official source page for prevention, care, safety, or quality guidance; do not infer missing guidance.
+Approval status: draft
+
