@@ -9,6 +9,7 @@ import httpx
 from backend.retrieval.vector_store import RetrievedChunk
 
 from .prompt import build_grounded_prompt
+from .text_cleanup import clean_excerpt
 
 
 class GenerationError(RuntimeError):
@@ -23,6 +24,10 @@ class SourceCitation:
     title: str
     page_or_section: str
     source_uri: str
+    excerpt: str = ""
+    version: str = ""
+    published_date: str = ""
+    publisher: str = ""
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,28 @@ class GeneratedAnswer:
 
     text: str
     citations: tuple[SourceCitation, ...]
+    generation_mode: str = "ollama"
+
+
+def build_citations(chunks: tuple[RetrievedChunk, ...]) -> tuple[SourceCitation, ...]:
+    """Create citation records strictly from retrieved chunk metadata."""
+    return tuple(
+        SourceCitation(
+            marker=f"S{index}",
+            title=chunk.metadata.title,
+            page_or_section=chunk.metadata.page_or_section,
+            source_uri=chunk.metadata.source_uri,
+            excerpt=clean_excerpt(chunk.text),
+            version=chunk.metadata.version,
+            published_date=(
+                chunk.metadata.published_date.isoformat()
+                if chunk.metadata.published_date
+                else ""
+            ),
+            publisher=chunk.metadata.publisher_or_owner,
+        )
+        for index, chunk in enumerate(chunks, start=1)
+    )
 
 
 class OllamaGenerator:
@@ -43,13 +70,19 @@ class OllamaGenerator:
         self.model = model
         self.timeout_seconds = timeout_seconds
 
-    def generate(self, question: str, chunks: tuple[RetrievedChunk, ...]) -> GeneratedAnswer:
-        prompt = build_grounded_prompt(question, chunks)
+    def generate(
+        self,
+        question: str,
+        chunks: tuple[RetrievedChunk, ...],
+        language: str = "en",
+    ) -> GeneratedAnswer:
+        prompt = build_grounded_prompt(question, chunks, language=language)
+        timeout = httpx.Timeout(self.timeout_seconds, connect=2.0)
         try:
             response = httpx.post(
                 f"{self.base_url}/api/generate",
                 json={"model": self.model, "prompt": prompt, "stream": False},
-                timeout=self.timeout_seconds,
+                timeout=timeout,
             )
             response.raise_for_status()
             payload = response.json()
@@ -61,13 +94,8 @@ class OllamaGenerator:
         except (httpx.HTTPError, ValueError, TypeError) as exc:
             raise GenerationError("Ollama generation failed") from exc
 
-        citations = tuple(
-            SourceCitation(
-                marker=f"S{index}",
-                title=chunk.metadata.title,
-                page_or_section=chunk.metadata.page_or_section,
-                source_uri=chunk.metadata.source_uri,
-            )
-            for index, chunk in enumerate(chunks, start=1)
+        return GeneratedAnswer(
+            text=text.strip(),
+            citations=build_citations(chunks),
+            generation_mode="ollama",
         )
-        return GeneratedAnswer(text=text.strip(), citations=citations)

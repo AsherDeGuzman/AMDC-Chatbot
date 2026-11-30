@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font-size="default" data-contrast="normal" data-reduced-motion="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMDC Health Assistant | Assumption Medical Diagnostic Center Inc.</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <a class="skip-link" href="#questionInput" id="skipLink">Skip to chat input</a>
+
+  <div class="layout">
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Chat history and resources">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <rect x="9.5" y="4" width="5" height="16" rx="1.2" fill="currentColor" />
+              <rect x="4" y="9.5" width="16" height="5" rx="1.2" fill="currentColor" />
+            </svg>
+          </div>
+          <span class="sidebar-brand-name">AMDC</span>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="collapseSidebarBtn"
+          title="Close sidebar"
+          aria-label="Close sidebar"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-new-wrap">
+        <button type="button" class="new-chat-btn" id="newChatBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span id="newChatLabel">New chat</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section-head">
+        <span id="recentChatsLabel">Recent chats</span>
+        <button type="button" class="text-action-btn hidden" id="clearHistoryBtn">Clear</button>
+      </div>
+
+      <nav class="history-list" id="historyList" aria-label="Previous chats"></nav>
+
+      <p class="history-caption" id="historyCaption">Saved locally in this browser only.</p>
+
+      <div class="sidebar-footer">
+        <button type="button" class="sidebar-link-btn" id="openSourcesBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          <span id="sourcesBtnLabel">Approved Sources</span>
+          <span class="sidebar-count" id="sourcesCountBadge">24</span>
+        </button>
+
+        <button type="button" class="sidebar-link-btn" id="openSafetyBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          <span id="safetyBtnLabel">Safety &amp; Privacy</span>
+        </button>
+
+        <button type="button" class="sidebar-link-btn" id="openSettingsSidebarBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span id="settingsSidebarLabel">Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="icon-btn"
+            id="toggleSidebarBtn"
+            title="Toggle sidebar"
+            aria-label="Toggle sidebar"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <span class="topbar-title" id="topbarTitle">AMDC Health Assistant</span>
+            <span class="topbar-subtitle">Assumption Medical Diagnostic Center Inc.</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="topbar-settings-btn"
+          id="openSettingsTopBtn"
+          aria-label="Open settings and accessibility options"
+        >
+          <span class="topbar-lang-pill" id="topbarLangBadge">EN</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="topbar-settings-text" id="topbarSettingsLabel">Settings</span>
+        </button>
+      </header>
+
+      <main class="chat-scroll" id="chatScroll">
+        <div class="chat-container" id="chatFeed" aria-live="polite">
+          <section class="greeting-stage" id="greetingStage">
+            <div class="hero-avatar-wrap" aria-hidden="true">
+              <div class="hero-avatar-ring"></div>
+              <div class="hero-avatar" id="heroAvatar">
+                <svg viewBox="0 0 80 80" width="76" height="76" fill="none">
+                  <defs>
+                    <linearGradient id="amdcGrad" x1="10" y1="8" x2="70" y2="74" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#138D92" />
+                      <stop offset="100%" stop-color="#0A5C60" />
+                    </linearGradient>
+                  </defs>
+                  <rect x="6" y="10" width="68" height="64" rx="24" fill="url(#amdcGrad)" />
+                  <circle cx="40" cy="11" r="9" fill="#FFFFFF" stroke="#D5ECEC" stroke-width="2" />
+                  <rect x="38.2" y="6.5" width="3.6" height="9" rx="1" fill="#0D7377" />
+                  <rect x="35.5" y="9.2" width="9" height="3.6" rx="1" fill="#0D7377" />
+                  <rect x="19" y="27" width="42" height="30" rx="14" fill="#EAF6F6" />
+                  <circle cx="32" cy="40" r="3.4" fill="#0F2940" />
+                  <circle cx="48" cy="40" r="3.4" fill="#0F2940" />
+                  <circle cx="33.1" cy="38.8" r="1.1" fill="#FFFFFF" />
+                  <circle cx="49.1" cy="38.8" r="1.1" fill="#FFFFFF" />
+                  <path d="M35.5 47.5C37.2 49.7 42.8 49.7 44.5 47.5" stroke="#0D7377" stroke-width="2.4" stroke-linecap="round" />
+                </svg>
+              </div>
+            </div>
+            <h1 class="greeting-heading" id="greetingHeading">Hi, how can I help you today?</h1>
+            <p class="greeting-sub" id="greetingSub">Grounded in approved health PDFs.</p>
+            <div class="prompt-pills" id="promptPills"></div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="composer-wrap">
+        <form class="composer-pill" id="chatForm">
+          <label class="sr-only" for="questionInput">Ask a health question</label>
+          <textarea
+            id="questionInput"
+            rows="1"
+            maxlength="2000"
+            placeholder="Ask a health question…"
+            autocomplete="off"
+          ></textarea>
+          <button type="submit" class="send-circle-btn" id="sendBtn" aria-label="Send message">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="19" x2="12" y2="5" />
+              <polyline points="5 12 12 5 19 12" />
+            </svg>
+          </button>
+        </form>
+        <p class="composer-micro" id="composerMicro">
+          Approved PDFs only · Not medical advice · Don't share personal info.
+        </p>
+        <p class="lang-micro hidden" id="langMicro"></p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Approved Sources Drawer -->
+  <div class="overlay-backdrop hidden" id="drawerBackdrop" aria-hidden="true"></div>
+  <aside
+    class="sources-drawer hidden"
+    id="sourcesDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle">Approved PDF Knowledge Base</h2>
+        <p class="drawer-subtitle" id="drawerSubtitle">Active documents used for citations</p>
+      </div>
+      <button type="button" class="icon-btn" id="closeSourcesBtn" aria-label="Close sources">✕</button>
+    </div>
+
+    <div class="drawer-search-wrap">
+      <input
+        type="search"
+        id="sourceSearchInput"
+        class="source-search"
+        placeholder="Filter by title or topic…"
+        aria-label="Filter approved PDF sources"
+      />
+    </div>
+
+    <div class="drawer-list" id="sourcesList"></div>
+  </aside>
+
+  <!-- Safety & Privacy Modal -->
+  <div class="modal-backdrop hidden" id="safetyBackdrop" aria-hidden="true"></div>
+  <section
+    class="modal-dialog hidden"
+    id="safetyModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="safetyModalTitle"
+  >
+    <div class="drawer-header">
+      <h2 id="safetyModalTitle">Safety, Scope &amp; Privacy</h2>
+      <button type="button" class="icon-btn" id="closeSafetyBtn" aria-label="Close safety dialog">✕</button>
+    </div>
+    <div class="modal-body" id="safetyModalBody">
+      <ul>
+        <li><strong>Approved PDFs only:</strong> Answers come strictly from approved source PDFs with visible page citations.</li>
+        <li><strong>No medical diagnosis or treatment:</strong> This assistant cannot diagnose conditions, prescribe medicine, or interpret individual lab results.</li>
+        <li><strong>No appointments or records:</strong> Appointment booking and patient record access are handled directly by AMDC staff.</li>
+        <li><strong>Emergencies:</strong> For urgent symptoms (such as chest pain or trouble breathing), seek immediate local emergency medical care.</li>
+        <li><strong>Privacy:</strong> Do not share your full name, birthdate, contact details, or personal lab results. Chat history is saved locally in your browser only.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Unified Settings & Hospital Accessibility Modal -->
+  <div class="modal-backdrop hidden" id="settingsBackdrop" aria-hidden="true"></div>
+  <section
+    class="modal-dialog settings-modal hidden"
+    id="settingsModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settingsModalTitle"
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="settingsModalTitle">Settings &amp; Accessibility</h2>
+        <p class="drawer-subtitle" id="settingsModalSubtitle">Display, language, and hospital accessibility options</p>
+      </div>
+      <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="settings-body">
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="settingLangLabel">Language</span>
+          <span class="setting-hint" id="settingLangHint">English, Filipino, or Ilocano</span>
+        </div>
+        <div class="seg-control" id="langControl" role="group" aria-label="Language selection">
+          <button type="button" class="seg-btn active" data-lang="en">English</button>
+          <button type="button" class="seg-btn" data-lang="fil">Filipino</button>
+          <button type="button" class="seg-btn" data-lang="ilo">Ilocano</button>
+        </div>
+        <p class="setting-note hidden" id="settingsLangNote"></p>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="settingThemeLabel">Appearance</span>
+          <span class="setting-hint" id="settingThemeHint">Low-glare dark mode for clinical comfort</span>
+        </div>
+        <div class="seg-control" id="themeControl" role="group" aria-label="Theme selection">
+          <button type="button" class="seg-btn active" data-theme="light">Light</button>
+          <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+          <button type="button" class="seg-btn" data-theme="system">System</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="settingSizeLabel">Text size</span>
+          <span class="setting-hint" id="settingSizeHint">Increase readability across all pages</span>
+        </div>
+        <div class="seg-control" id="fontSizeControl" role="group" aria-label="Text size selection">
+          <button type="button" class="seg-btn active" data-size="default">Default</button>
+          <button type="button" class="seg-btn" data-size="large">Large</button>
+          <button type="button" class="seg-btn" data-size="xlarge">Extra Large</button>
+        </div>
+      </div>
+
+      <div class="setting-switches">
+        <div class="switch-row">
+          <div class="switch-info">
+            <span class="setting-title" id="settingContrastLabel">High contrast</span>
+            <span class="setting-hint" id="settingContrastHint">Stronger borders, text contrast, and focus rings</span>
+          </div>
+          <button
+            type="button"
+            class="toggle-switch"
+            id="toggleContrast"
+            role="switch"
+            aria-checked="false"
+            aria-labelledby="settingContrastLabel"
+          >
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-info">
+            <span class="setting-title" id="settingMotionLabel">Reduce motion</span>
+            <span class="setting-hint" id="settingMotionHint">Minimize animations and reveal replies instantly</span>
+          </div>
+          <button
+            type="button"
+            class="toggle-switch"
+            id="toggleMotion"
+            role="switch"
+            aria-checked="false"
+            aria-labelledby="settingMotionLabel"
+          >
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+
+        <div class="switch-row">
+          <div class="switch-info">
+            <span class="setting-title" id="settingVoiceLabel">Read aloud button</span>
+            <span class="setting-hint" id="settingVoiceHint">Show a Listen control to hear answers spoken</span>
+          </div>
+          <button
+            type="button"
+            class="toggle-switch"
+            id="toggleReadAloud"
+            role="switch"
+            aria-checked="false"
+            aria-labelledby="settingVoiceLabel"
+          >
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/static/app.js?v=4" defer></script>
+</body>
+</html>

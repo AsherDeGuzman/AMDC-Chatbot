@@ -6,6 +6,13 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+try:
+    from dotenv import load_dotenv
+except ImportError:  # pragma: no cover - optional in minimal test environments
+    load_dotenv = None
+
+ALLOWED_GENERATION_MODES = ("auto", "ollama", "extractive")
+
 
 def _read_int(name: str, default: int) -> int:
     value = os.getenv(name, str(default))
@@ -41,10 +48,18 @@ class Settings:
     vector_db_path: Path = Path("./vector_db")
     top_k: int = 4
     relevance_threshold: float = 0.35
+    generation_mode: str = "auto"
 
     @classmethod
     def from_env(cls) -> "Settings":
         """Build settings from AMDC-prefixed environment variables."""
+        if load_dotenv is not None:
+            load_dotenv(override=False)
+        generation_mode = os.getenv("AMDC_GENERATION_MODE", cls.generation_mode).strip().lower()
+        if generation_mode not in ALLOWED_GENERATION_MODES:
+            raise ValueError(
+                f"AMDC_GENERATION_MODE must be one of: {', '.join(ALLOWED_GENERATION_MODES)}"
+            )
         return cls(
             app_env=os.getenv("AMDC_APP_ENV", cls.app_env),
             log_level=os.getenv("AMDC_LOG_LEVEL", cls.log_level).upper(),
@@ -56,4 +71,5 @@ class Settings:
             relevance_threshold=_read_float(
                 "AMDC_RELEVANCE_THRESHOLD", cls.relevance_threshold
             ),
+            generation_mode=generation_mode,
         )

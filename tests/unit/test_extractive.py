@@ -1,0 +1,85 @@
+from datetime import date
+
+from backend.generation.extractive import ExtractiveGroundedGenerator
+from backend.generation.text_cleanup import clean_pdf_text
+from backend.ingestion.metadata import ApprovalStatus, SourceMetadata, SourceType
+from backend.retrieval.vector_store import RetrievedChunk
+
+
+def _sample_chunk(text: str | None = None) -> RetrievedChunk:
+    metadata = SourceMetadata(
+        source_id="who-sugars-2015",
+        source_type=SourceType.WHO,
+        title="Guideline: sugars intake for adults and children",
+        publisher_or_owner="World Health Organization",
+        source_uri="https://iris.who.int/handle/10665/149782",
+        page_or_section="Page 4",
+        published_date=date(2015, 1, 1),
+        effective_date=None,
+        reviewed_date=date(2026, 11, 24),
+        version="1.0",
+        approval_status=ApprovalStatus.APPROVED,
+        language="en",
+        topic="sugars-and-nutrition",
+    )
+    return RetrievedChunk(
+        chunk_id="who-sugars-2015-p4-c0",
+        text=text
+        or (
+            "WHO recommends reducing the intake of free sugars to less than 10% of total energy intake. "
+            "A further reduction to below 5% of total energy intake would provide additional health benefits."
+        ),
+        distance=0.18,
+        metadata=metadata,
+    )
+
+
+def test_extractive_generator_returns_grounded_citations() -> None:
+    generator = ExtractiveGroundedGenerator()
+    result = generator.generate("What is the recommended free sugars intake?", (_sample_chunk(),))
+    assert "[S1]" in result.text
+    assert "free sugars" in result.text.lower()
+    assert len(result.citations) == 1
+    assert result.citations[0].page_or_section == "Page 4"
+    assert result.generation_mode == "extractive"
+
+
+def test_extractive_generator_adds_unvalidated_translation_notice_for_ilocano() -> None:
+    generator = ExtractiveGroundedGenerator()
+    result = generator.generate(
+        "What is the recommended free sugars intake?",
+        (_sample_chunk(),),
+        language="ilo",
+    )
+    assert "Ilocano" in result.text
+    assert "AMDC" in result.text
+    assert "[S1]" in result.text
+
+
+def test_clean_pdf_text_strips_superscripts_while_preserving_clinical_numbers() -> None:
+    raw = (
+        "Studies have been conducted.60,217,334,429,485 "
+        "Reducing intake below 10% and 5% of t otal energy lowers risk (strong recommendation1). "
+        "CO2 levels in 2008 were measured."
+    )
+    cleaned = clean_pdf_text(raw)
+    assert "60,217" not in cleaned
+    assert "recommendation1" not in cleaned
+    assert "10%" in cleaned
+    assert "5%" in cleaned
+    assert "total" in cleaned
+    assert "CO2" in cleaned
+    assert "2008" in cleaned
+
+
+def test_extractive_generator_drops_cutoff_boundary_fragments() -> None:
+    messy_chunk = _sample_chunk(
+        "e and hand hygiene Th e impact of improved hand hygiene has been shown in multiple trials. "
+        "Improved hand hygiene practices reduce the risk of healthcare-associated infections. "
+        "This makes direct comparison across hospitals diffic"
+    )
+    generator = ExtractiveGroundedGenerator()
+    result = generator.generate("impact of improved hand hygiene", (messy_chunk,))
+    assert "e and hand hygiene" not in result.text
+    assert "diffic" not in result.text
+    assert "Improved hand hygiene practices reduce" in result.text

@@ -38,7 +38,12 @@ class SentenceTransformerEmbedder:
         if not texts:
             return []
         try:
-            vectors = self._loaded_model().encode(list(texts), normalize_embeddings=True)
+            vectors = self._loaded_model().encode(
+                list(texts),
+                batch_size=64,
+                show_progress_bar=False,
+                normalize_embeddings=True,
+            )
             return vectors.tolist()
         except Exception as exc:
             raise EmbeddingError("Could not embed documents") from exc

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from backend.ingestion.pipeline import ingest_pdf_entry, load_manifest
+from backend.ingestion.pipeline import ingest_pdf_entry, ingest_pdf_manifest, load_manifest
 
 from .embeddings import SentenceTransformerEmbedder
 from .vector_store import ChromaVectorStore
