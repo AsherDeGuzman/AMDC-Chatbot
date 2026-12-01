@@ -9,7 +9,6 @@ import httpx
 from backend.retrieval.vector_store import RetrievedChunk
 
 from .prompt import build_grounded_prompt
-from .text_cleanup import clean_excerpt
 
 
 class GenerationError(RuntimeError):
@@ -28,6 +27,7 @@ class SourceCitation:
     version: str = ""
     published_date: str = ""
     publisher: str = ""
+    distance: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -40,14 +40,14 @@ class GeneratedAnswer:
 
 
 def build_citations(chunks: tuple[RetrievedChunk, ...]) -> tuple[SourceCitation, ...]:
-    """Create citation records strictly from retrieved chunk metadata."""
+    """Create citation records with exact verbatim PDF text from retrieved chunks."""
     return tuple(
         SourceCitation(
             marker=f"S{index}",
             title=chunk.metadata.title,
             page_or_section=chunk.metadata.page_or_section,
             source_uri=chunk.metadata.source_uri,
-            excerpt=clean_excerpt(chunk.text),
+            excerpt=chunk.text.strip(),
             version=chunk.metadata.version,
             published_date=(
                 chunk.metadata.published_date.isoformat()
@@ -55,6 +55,7 @@ def build_citations(chunks: tuple[RetrievedChunk, ...]) -> tuple[SourceCitation,
                 else ""
             ),
             publisher=chunk.metadata.publisher_or_owner,
+            distance=float(chunk.distance),
         )
         for index, chunk in enumerate(chunks, start=1)
     )
@@ -77,7 +78,7 @@ class OllamaGenerator:
         language: str = "en",
     ) -> GeneratedAnswer:
         prompt = build_grounded_prompt(question, chunks, language=language)
-        timeout = httpx.Timeout(self.timeout_seconds, connect=2.0)
+        timeout = httpx.Timeout(self.timeout_seconds, connect=1.0)
         try:
             response = httpx.post(
                 f"{self.base_url}/api/generate",

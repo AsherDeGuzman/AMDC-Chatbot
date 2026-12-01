@@ -41,6 +41,7 @@
       listen: "Listen",
       stopListen: "Stop",
       openSource: "Open official PDF",
+      ragHeading: "Sources",
       badges: {
         grounded: "Grounded",
         courtesy: "AMDC Assistant",
@@ -91,6 +92,7 @@
       listen: "Pakinggan",
       stopListen: "Ihinto",
       openSource: "Buksan ang PDF",
+      ragHeading: "Mga Sanggunian",
       badges: {
         grounded: "Nakabatay sa PDF",
         courtesy: "AMDC Assistant",
@@ -141,6 +143,7 @@
       listen: "Denggen",
       stopListen: "Isardeng",
       openSource: "Lukatan ti PDF",
+      ragHeading: "Dagiti Pagibasaran",
       badges: {
         grounded: "Naibatay iti PDF",
         courtesy: "AMDC Assistant",
@@ -502,52 +505,51 @@
 
   function buildCitationsElement(citations) {
     const copy = getCopy();
-    const bar = document.createElement("div");
-    bar.className = "citations-bar";
+    const section = document.createElement("section");
+    section.className = "rag-evidence-section";
 
-    const pillsRow = document.createElement("div");
-    pillsRow.className = "citation-pills";
+    const heading = document.createElement("h3");
+    heading.className = "rag-evidence-heading";
+    heading.textContent = copy.ragHeading;
+    section.appendChild(heading);
 
-    const detailBox = document.createElement("div");
-    detailBox.className = "citation-detail-box hidden";
+    const list = document.createElement("div");
+    list.className = "rag-evidence-list";
 
-    let activeIdx = -1;
-
-    function showDetail(cit, idx, btn) {
-      const pills = pillsRow.querySelectorAll(".citation-pill");
-      if (activeIdx === idx) {
-        activeIdx = -1;
-        detailBox.classList.add("hidden");
-        pills.forEach((p) => p.classList.remove("active"));
-        return;
-      }
-      activeIdx = idx;
-      pills.forEach((p) => p.classList.toggle("active", p === btn));
-      detailBox.replaceChildren();
+    citations.forEach((cit) => {
+      const card = document.createElement("div");
+      card.className = "rag-evidence-card";
 
       const head = document.createElement("div");
-      head.className = "citation-detail-head";
+      head.className = "rag-evidence-head";
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "rag-evidence-title-wrap";
+
+      const marker = document.createElement("span");
+      marker.className = "rag-marker-badge";
+      marker.textContent = `[${cit.marker}]`;
+
       const fullTitle = document.createElement("span");
-      fullTitle.className = "citation-detail-title";
-      fullTitle.textContent = `[${cit.marker}] ${cit.title}`;
-      head.appendChild(fullTitle);
+      fullTitle.className = "rag-evidence-title";
+      fullTitle.textContent = cit.title;
+
+      titleWrap.append(marker, fullTitle);
+      head.appendChild(titleWrap);
 
       if (cit.page_or_section) {
+        const badges = document.createElement("div");
+        badges.className = "rag-evidence-badges";
         const page = document.createElement("span");
         page.textContent = cit.page_or_section;
-        head.appendChild(page);
+        badges.appendChild(page);
+        head.appendChild(badges);
       }
-      detailBox.appendChild(head);
 
-      if (cit.excerpt) {
-        const ex = document.createElement("p");
-        ex.className = "citation-detail-excerpt";
-        ex.textContent = cit.excerpt;
-        detailBox.appendChild(ex);
-      }
+      card.appendChild(head);
 
       const foot = document.createElement("div");
-      foot.className = "citation-detail-foot";
+      foot.className = "rag-evidence-foot";
       const metaParts = [];
       if (cit.publisher) metaParts.push(cit.publisher);
       if (cit.published_date) metaParts.push(cit.published_date.slice(0, 4));
@@ -566,30 +568,14 @@
         link.textContent = copy.openSource;
         foot.appendChild(link);
       }
-      detailBox.appendChild(foot);
-      detailBox.classList.remove("hidden");
-    }
-
-    citations.forEach((cit, idx) => {
-      const pill = document.createElement("button");
-      pill.type = "button";
-      pill.className = "citation-pill";
-
-      const num = document.createElement("span");
-      num.className = "citation-pill-num";
-      num.textContent = `[${cit.marker}]`;
-
-      const label = document.createElement("span");
-      const pagePart = cit.page_or_section ? ` · ${cit.page_or_section}` : "";
-      label.textContent = shortTitle(cit.title) + pagePart;
-
-      pill.append(num, label);
-      pill.addEventListener("click", () => showDetail(cit, idx, pill));
-      pillsRow.appendChild(pill);
+      if (foot.childNodes.length > 0) {
+        card.appendChild(foot);
+      }
+      list.appendChild(card);
     });
 
-    bar.append(pillsRow, detailBox);
-    return bar;
+    section.appendChild(list);
+    return section;
   }
 
   function createAssistantPlaceholderRow() {
@@ -597,35 +583,40 @@
     greetingStage.classList.add("hidden");
 
     const row = document.createElement("div");
-    row.className = "msg-row assistant animate-in";
+    row.className = "msg-row assistant";
 
     const avatar = createBotAvatarSvg(32);
-    avatar.classList.add("avatar-thinking");
-
     const content = document.createElement("div");
     content.className = "assistant-content";
 
-    const skel = document.createElement("div");
-    skel.className = "skeleton-block";
-    const label = document.createElement("div");
-    label.className = "skeleton-label";
-    label.textContent = copy.thinking;
-    const l1 = document.createElement("div");
-    l1.className = "skeleton-line w-92";
-    const l2 = document.createElement("div");
-    l2.className = "skeleton-line w-78";
-    const l3 = document.createElement("div");
-    l3.className = "skeleton-line w-54";
+    // Debounce skeleton shimmer so instant (<140ms) responses never flash a loader
+    const timerId = setTimeout(() => {
+      avatar.classList.add("avatar-thinking");
+      const skel = document.createElement("div");
+      skel.className = "skeleton-block";
+      const label = document.createElement("div");
+      label.className = "skeleton-label";
+      label.textContent = copy.thinking;
+      const l1 = document.createElement("div");
+      l1.className = "skeleton-line w-92";
+      const l2 = document.createElement("div");
+      l2.className = "skeleton-line w-78";
+      const l3 = document.createElement("div");
+      l3.className = "skeleton-line w-54";
 
-    skel.append(label, l1, l2, l3);
-    content.appendChild(skel);
+      skel.append(label, l1, l2, l3);
+      content.appendChild(skel);
+      scrollToBottom();
+    }, 140);
+
     row.append(avatar, content);
     chatFeed.appendChild(row);
     scrollToBottom();
-    return { row, avatar, content };
+    return { row, avatar, content, timerId };
   }
 
-  function populateAssistantContent(contentEl, data, { progressive }) {
+  function populateAssistantContent(contentEl, data, options) {
+    const stream = Boolean(options && options.stream);
     const copy = getCopy();
     contentEl.replaceChildren();
     contentEl.classList.remove("is-emergency", "is-warning");
@@ -729,7 +720,7 @@
       scrollToBottom();
     }
 
-    if (!progressive || settings.reducedMotion || fullText.length < 40) {
+    if (!stream || settings.reducedMotion || fullText.length < 16) {
       renderProse(prose, fullText);
       appendExtras();
       return Promise.resolve();
@@ -738,14 +729,28 @@
     return new Promise((resolve) => {
       const tokens = fullText.match(/\S+\s*/g) || [fullText];
       const total = tokens.length;
-      const durationMs = Math.min(850, Math.max(360, total * 8));
+      const durationMs = Math.min(620, Math.max(240, total * 6));
       const startTime = performance.now();
+
+      function renderWithCursor(partial) {
+        renderProse(prose, partial);
+        const lastBlock = prose.lastElementChild;
+        const target = lastBlock && lastBlock.tagName === "UL"
+          ? lastBlock.lastElementChild
+          : lastBlock;
+        if (target) {
+          const cursor = document.createElement("span");
+          cursor.className = "streaming-cursor";
+          cursor.setAttribute("aria-hidden", "true");
+          target.appendChild(cursor);
+        }
+      }
 
       function step(now) {
         const elapsed = now - startTime;
         const progress = Math.min(1, elapsed / durationMs);
         const count = Math.max(1, Math.floor(progress * total));
-        renderProse(prose, tokens.slice(0, count).join(""));
+        renderWithCursor(tokens.slice(0, count).join(""));
         scrollToBottom();
         if (progress < 1) {
           requestAnimationFrame(step);
@@ -768,7 +773,7 @@
     content.className = "assistant-content";
     row.append(avatar, content);
     chatFeed.appendChild(row);
-    populateAssistantContent(content, data, { progressive: false });
+    populateAssistantContent(content, data, { stream: false });
   }
 
   function scrollToBottom() {
@@ -944,8 +949,9 @@
       session.updatedAt = Date.now();
       saveSessions();
 
+      clearTimeout(placeholder.timerId);
       placeholder.avatar.classList.remove("avatar-thinking");
-      await populateAssistantContent(placeholder.content, payload, { progressive: true });
+      await populateAssistantContent(placeholder.content, payload, { stream: true });
     } catch (_err) {
       const fallback = {
         answer: "Unable to reach the AMDC assistant service. Please check that the server is running.",
@@ -958,8 +964,9 @@
       };
       session.messages.push({ role: "assistant", data: fallback });
       saveSessions();
+      clearTimeout(placeholder.timerId);
       placeholder.avatar.classList.remove("avatar-thinking");
-      await populateAssistantContent(placeholder.content, fallback, { progressive: true });
+      await populateAssistantContent(placeholder.content, fallback, { stream: true });
     } finally {
       isBusy = false;
       sendBtn.disabled = false;

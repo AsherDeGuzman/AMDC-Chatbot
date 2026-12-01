@@ -1,12 +1,14 @@
-"""ChromaDB adapter with inspectable chunk metadata and hybrid reranking."""
+"""ChromaDB adapter with fast vectorized hybrid BM25 + dense reranking."""
 
 from __future__ import annotations
 
 import math
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+
+import numpy as np
 
 from backend.ingestion.chunking import DocumentChunk
 from backend.ingestion.metadata import ApprovalStatus, SourceMetadata, SourceType
@@ -69,9 +71,7 @@ class _IndexedEntry:
     text: str
     norm_text: str
     metadata: SourceMetadata
-    embedding: tuple[float, ...]
-    norm: float
-    term_counts: Counter[str]
+    term_set: frozenset[str]
     doc_len: int
     quality_penalty: float
 
@@ -128,16 +128,8 @@ def _compute_quality_penalty(text: str) -> float:
     return penalty
 
 
-def _cosine_distance(a: list[float], norm_a: float, b: tuple[float, ...], norm_b: float) -> float:
-    if norm_a == 0.0 or norm_b == 0.0 or len(a) != len(b):
-        return 1.0
-    dot = sum(x * y for x, y in zip(a, b))
-    sim = max(-1.0, min(1.0, dot / (norm_a * norm_b)))
-    return max(0.0, 1.0 - sim)
-
-
 class ChromaVectorStore:
-    """Persistent Chroma collection with hybrid dense + lexical reranking."""
+    """Persistent Chroma collection with inverted-index BM25 + numpy cosine reranking."""
 
     def __init__(self, path: Path, collection_name: str = "who_health") -> None:
         try:
@@ -153,8 +145,10 @@ class ChromaVectorStore:
             )
         except Exception as exc:
             raise VectorStoreError(f"Could not open Chroma collection: {collection_name}") from exc
-        self._lexical_entries: list[_IndexedEntry] | None = None
-        self._lexical_by_id: dict[str, _IndexedEntry] = {}
+        self._entries: list[_IndexedEntry] | None = None
+        self._idx_by_id: dict[str, int] = {}
+        self._postings: dict[str, list[tuple[int, int]]] = {}
+        self._emb_matrix: np.ndarray | None = None
         self._idf: dict[str, float] = {}
         self._avg_dl: float = 1.0
 
@@ -164,6 +158,10 @@ class ChromaVectorStore:
             return int(self._collection.count())
         except Exception as exc:
             raise VectorStoreError("Could not count document chunks") from exc
+
+    def warmup(self) -> None:
+        """Build the in-memory inverted index and embedding matrix at server startup."""
+        self._ensure_lexical_index()
 
     def add_chunks(
         self,
@@ -191,13 +189,15 @@ class ChromaVectorStore:
                         for chunk in batch_chunks
                     ],
                 )
-            self._lexical_entries = None
-            self._lexical_by_id = {}
+            self._entries = None
+            self._idx_by_id = {}
+            self._postings = {}
+            self._emb_matrix = None
         except Exception as exc:
             raise VectorStoreError("Could not index document chunks") from exc
 
     def _ensure_lexical_index(self) -> None:
-        if self._lexical_entries is not None:
+        if self._entries is not None:
             return
         try:
             result = self._collection.get(
@@ -209,73 +209,78 @@ class ChromaVectorStore:
 
         documents = result.get("documents") or []
         metadatas = result.get("metadatas") or []
-        embeddings = result.get("embeddings")
-        if embeddings is None:
-            embeddings = [[] for _ in documents]
+        raw_embeddings = result.get("embeddings")
 
         entries: list[_IndexedEntry] = []
-        by_id: dict[str, _IndexedEntry] = {}
-        df: Counter[str] = Counter()
+        idx_by_id: dict[str, int] = {}
+        postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
         total_len = 0
 
-        for document, metadata_dict, raw_vec in zip(documents, metadatas, embeddings):
-            vec = tuple(float(v) for v in raw_vec)
-            norm = math.sqrt(sum(v * v for v in vec))
+        for idx, (document, metadata_dict) in enumerate(zip(documents, metadatas)):
             terms = _tokenize_terms(document)
             counts = Counter(terms)
-            for term in counts:
-                df[term] += 1
+            for term, tf in counts.items():
+                postings[term].append((idx, tf))
             total_len += len(terms)
-            entry = _IndexedEntry(
-                chunk_id=metadata_dict["chunk_id"],
-                text=document,
-                norm_text=_normalize_words(document),
-                metadata=_metadata_from_storage(metadata_dict),
-                embedding=vec,
-                norm=norm,
-                term_counts=counts,
-                doc_len=max(len(terms), 1),
-                quality_penalty=_compute_quality_penalty(document),
+            cid = metadata_dict["chunk_id"]
+            entries.append(
+                _IndexedEntry(
+                    chunk_id=cid,
+                    text=document,
+                    norm_text=_normalize_words(document),
+                    metadata=_metadata_from_storage(metadata_dict),
+                    term_set=frozenset(counts),
+                    doc_len=max(len(terms), 1),
+                    quality_penalty=_compute_quality_penalty(document),
+                )
             )
-            entries.append(entry)
-            by_id[entry.chunk_id] = entry
+            idx_by_id[cid] = idx
 
         n_docs = len(entries)
         self._avg_dl = (total_len / n_docs) if n_docs > 0 else 1.0
         self._idf = {
-            term: math.log(1.0 + (n_docs - freq + 0.5) / (freq + 0.5))
-            for term, freq in df.items()
+            term: math.log(1.0 + (n_docs - len(plist) + 0.5) / (len(plist) + 0.5))
+            for term, plist in postings.items()
         }
-        self._lexical_entries = entries
-        self._lexical_by_id = by_id
+
+        if n_docs > 0 and raw_embeddings is not None and len(raw_embeddings) == n_docs:
+            mat = np.asarray(raw_embeddings, dtype=np.float32)
+            norms = np.linalg.norm(mat, axis=1, keepdims=True)
+            norms = np.where(norms == 0.0, 1.0, norms)
+            self._emb_matrix = mat / norms
+        else:
+            self._emb_matrix = None
+
+        self._entries = entries
+        self._idx_by_id = idx_by_id
+        self._postings = dict(postings)
 
     def _bm25_scores(
         self,
         query_terms: list[str],
         *,
         source_type: SourceType | None = None,
-    ) -> dict[str, float]:
+    ) -> dict[int, float]:
         self._ensure_lexical_index()
-        if not self._lexical_entries or not query_terms:
+        if not self._entries or not query_terms:
             return {}
 
         k1 = 1.5
         b = 0.75
-        unique_terms = list(dict.fromkeys(query_terms))
-        scores: dict[str, float] = {}
-        for entry in self._lexical_entries:
-            if source_type is not None and entry.metadata.source_type is not source_type:
+        scores: dict[int, float] = defaultdict(float)
+        entries = self._entries
+        avg_dl = self._avg_dl
+
+        for term in dict.fromkeys(query_terms):
+            plist = self._postings.get(term)
+            if not plist:
                 continue
-            score = 0.0
-            for term in unique_terms:
-                tf = entry.term_counts.get(term, 0)
-                if tf == 0:
+            idf = self._idf[term]
+            for doc_idx, tf in plist:
+                if source_type is not None and entries[doc_idx].metadata.source_type is not source_type:
                     continue
-                idf = self._idf.get(term, 0.0)
-                denom = tf + k1 * (1.0 - b + b * (entry.doc_len / self._avg_dl))
-                score += idf * ((tf * (k1 + 1.0)) / denom)
-            if score > 0.0:
-                scores[entry.chunk_id] = score
+                denom = tf + k1 * (1.0 - b + b * (entries[doc_idx].doc_len / avg_dl))
+                scores[doc_idx] += idf * ((tf * (k1 + 1.0)) / denom)
         return scores
 
     def search(
@@ -295,9 +300,9 @@ class ChromaVectorStore:
         candidate_k = max(top_k * 6, 24) if query_text else top_k
         try:
             total = self.count()
-            n_results = min(candidate_k, total) if total > 0 else candidate_k
             if total == 0:
                 return ()
+            n_results = min(candidate_k, total)
             result = self._collection.query(
                 query_embeddings=[embedding],
                 n_results=n_results,
@@ -325,37 +330,48 @@ class ChromaVectorStore:
             return tuple(dense_chunks[:top_k])
 
         query_terms = _tokenize_terms(query_text)
-        bm25_map = self._bm25_scores(query_terms, source_type=source_type)
+        bm25_by_idx = self._bm25_scores(query_terms, source_type=source_type)
         candidates: dict[str, RetrievedChunk] = {c.chunk_id: c for c in dense_chunks}
 
-        top_lexical_ids = sorted(bm25_map, key=bm25_map.__getitem__, reverse=True)[:24]
-        norm_query_vec = math.sqrt(sum(v * v for v in embedding))
-        for cid in top_lexical_ids:
-            if cid in candidates:
-                continue
-            entry = self._lexical_by_id[cid]
-            dist = _cosine_distance(embedding, norm_query_vec, entry.embedding, entry.norm)
-            candidates[cid] = RetrievedChunk(
-                chunk_id=entry.chunk_id,
-                text=entry.text,
-                distance=dist,
-                metadata=entry.metadata,
-            )
+        bm25_by_id: dict[str, float] = {}
+        entries = self._entries or []
+        for doc_idx, score in bm25_by_idx.items():
+            bm25_by_id[entries[doc_idx].chunk_id] = score
 
-        max_bm25 = max((bm25_map.get(cid, 0.0) for cid in candidates), default=0.0)
+        top_lexical_idxs = sorted(bm25_by_idx, key=bm25_by_idx.__getitem__, reverse=True)[:24]
+        q_arr = np.asarray(embedding, dtype=np.float32)
+        q_norm = float(np.linalg.norm(q_arr))
+        q_unit = (q_arr / q_norm) if q_norm > 0.0 else q_arr
+
+        if self._emb_matrix is not None and len(top_lexical_idxs) > 0 and q_norm > 0.0:
+            missing_idxs = [i for i in top_lexical_idxs if entries[i].chunk_id not in candidates]
+            if missing_idxs and self._emb_matrix.shape[1] == q_unit.shape[0]:
+                sims = self._emb_matrix[missing_idxs] @ q_unit
+                for doc_idx, sim in zip(missing_idxs, sims.tolist()):
+                    entry = entries[doc_idx]
+                    dist = max(0.0, 1.0 - max(-1.0, min(1.0, float(sim))))
+                    candidates[entry.chunk_id] = RetrievedChunk(
+                        chunk_id=entry.chunk_id,
+                        text=entry.text,
+                        distance=dist,
+                        metadata=entry.metadata,
+                    )
+
+        max_bm25 = max((bm25_by_id.get(cid, 0.0) for cid in candidates), default=0.0)
         norm_query = _normalize_words(query_text)
         query_words = norm_query.split()
         unique_q_terms = set(query_terms)
 
         reranked: list[tuple[float, RetrievedChunk]] = []
         for cid, chunk in candidates.items():
-            entry = self._lexical_by_id.get(cid)
+            entry_idx = self._idx_by_id.get(cid)
+            entry = entries[entry_idx] if entry_idx is not None else None
             norm_doc = entry.norm_text if entry else _normalize_words(chunk.text)
             penalty = entry.quality_penalty if entry else _compute_quality_penalty(chunk.text)
-            doc_terms = set(entry.term_counts) if entry else set(_tokenize_terms(chunk.text))
+            doc_terms = entry.term_set if entry else frozenset(_tokenize_terms(chunk.text))
 
             sem_sim = max(0.0, 1.0 - chunk.distance)
-            bm25_norm = (bm25_map.get(cid, 0.0) / max_bm25) if max_bm25 > 0.0 else 0.0
+            bm25_norm = (bm25_by_id.get(cid, 0.0) / max_bm25) if max_bm25 > 0.0 else 0.0
 
             phrase_bonus = 0.0
             if len(query_words) >= 2 and norm_query in norm_doc:

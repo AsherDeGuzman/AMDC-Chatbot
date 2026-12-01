@@ -5,8 +5,9 @@ from __future__ import annotations
 import inspect
 import json
 import time
-from collections import defaultdict, deque
-from dataclasses import dataclass
+from collections import OrderedDict, defaultdict, deque
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -59,6 +60,7 @@ class CitationResponse(BaseModel):
     version: str = ""
     published_date: str = ""
     publisher: str = ""
+    distance: float = 0.0
 
 
 class ChatResponse(BaseModel):
@@ -130,17 +132,27 @@ class ChatService:
     generator: AnswerGenerator
     top_k: int = 4
     relevance_threshold: float = 0.35
+    max_cache_entries: int = 128
+    _response_cache: OrderedDict[tuple[str, str], ChatResponse] = field(
+        default_factory=OrderedDict,
+        init=False,
+        repr=False,
+    )
 
-    def _generate_with_language(
+    def _generate_with_context(
         self,
         question: str,
         chunks: tuple[RetrievedChunk, ...],
         language: str,
+        query_embedding: list[float],
     ) -> GeneratedAnswer:
         params = inspect.signature(self.generator.generate).parameters
+        kwargs: dict[str, object] = {}
         if "language" in params:
-            return self.generator.generate(question, chunks, language=language)  # type: ignore[call-arg]
-        return self.generator.generate(question, chunks)
+            kwargs["language"] = language
+        if "query_embedding" in params:
+            kwargs["query_embedding"] = query_embedding
+        return self.generator.generate(question, chunks, **kwargs)  # type: ignore[arg-type]
 
     def answer(self, question: str, language: str = "en") -> ChatResponse:
         safety = assess_question(question, language=language)
@@ -165,6 +177,12 @@ class ChatService:
                 ),
             )
 
+        cache_key = (question.strip().casefold(), language)
+        cached = self._response_cache.get(cache_key)
+        if cached is not None:
+            self._response_cache.move_to_end(cache_key)
+            return cached
+
         query_embedding = self.embedder.embed_query(question)
         search_params = inspect.signature(self.store.search).parameters
         if "query_text" in search_params:
@@ -175,11 +193,12 @@ class ChatService:
             )  # type: ignore[call-arg]
         else:
             chunks = self.store.search(query_embedding, top_k=self.top_k)
+
         relevant_chunks = tuple(
             chunk for chunk in chunks if chunk.distance <= self.relevance_threshold
         )
         if not relevant_chunks:
-            return ChatResponse(
+            response = ChatResponse(
                 answer=get_abstention_message(language),
                 safety_category=SafetyCategory.CLEAR,
                 escalated=True,
@@ -188,10 +207,14 @@ class ChatService:
                 generation_mode="abstention",
                 escalation_note=get_escalation_note(language),
             )
+            self._store_cache(cache_key, response)
+            return response
 
-        generated = self._generate_with_language(question, relevant_chunks, language)
+        generated = self._generate_with_context(
+            question, relevant_chunks, language, query_embedding
+        )
         citations = [CitationResponse(**citation.__dict__) for citation in generated.citations]
-        return ChatResponse(
+        response = ChatResponse(
             answer=generated.text,
             citations=citations,
             safety_category=SafetyCategory.CLEAR,
@@ -200,6 +223,16 @@ class ChatService:
             language=language,
             generation_mode=getattr(generated, "generation_mode", "extractive"),
         )
+        self._store_cache(cache_key, response)
+        return response
+
+    def _store_cache(self, key: tuple[str, str], response: ChatResponse) -> None:
+        if self.max_cache_entries <= 0:
+            return
+        self._response_cache[key] = response
+        self._response_cache.move_to_end(key)
+        while len(self._response_cache) > self.max_cache_entries:
+            self._response_cache.popitem(last=False)
 
 
 def create_app(
@@ -210,6 +243,7 @@ def create_app(
 ) -> FastAPI:
     """Create the API and serve the AMDC healthcare chat website."""
     settings = Settings.from_env()
+    should_warmup = service is None
     if service is None:
         embedder = SentenceTransformerEmbedder(settings.embedding_model)
         store = ChromaVectorStore(settings.vector_db_path)
@@ -226,7 +260,23 @@ def create_app(
             relevance_threshold=settings.relevance_threshold,
         )
 
-    app = FastAPI(title="AMDC Healthcare Information Assistant", version="0.2.0")
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        if should_warmup:
+            for component in (service.embedder, service.store, service.generator):
+                warmup_fn = getattr(component, "warmup", None)
+                if callable(warmup_fn):
+                    try:
+                        warmup_fn()
+                    except Exception:
+                        pass
+        yield
+
+    app = FastAPI(
+        title="AMDC Healthcare Information Assistant",
+        version="0.2.0",
+        lifespan=lifespan,
+    )
     rate_limiter = _SlidingWindowRateLimiter(max_requests=60, window_seconds=60)
 
     @app.middleware("http")
