@@ -11,7 +11,7 @@ def test_who_manifest_loads_all_staged_sources() -> None:
 
     entries = load_manifest(manifest_path)
 
-    assert len(entries) == 24
+    assert len(entries) == 66
     assert {entry["approval_status"] for entry in entries} == {"approved"}
 
 

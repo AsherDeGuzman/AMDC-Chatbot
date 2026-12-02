@@ -75,12 +75,12 @@ def test_website_and_sources_endpoints() -> None:
 
     status = client.get("/api/status")
     assert status.status_code == 200
-    assert status.json()["approved_sources"] == 24
+    assert status.json()["approved_sources"] == 66
     assert status.json()["languages"] == ["en", "fil", "ilo"]
 
     sources = client.get("/api/sources")
     assert sources.status_code == 200
-    assert sources.json()["count"] == 24
+    assert sources.json()["count"] == 66
 
 
 def test_emergency_question_escalates_before_retrieval() -> None:

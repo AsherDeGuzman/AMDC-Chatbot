@@ -47,7 +47,7 @@ class Settings:
     ollama_base_url: str = "http://localhost:11434"
     vector_db_path: Path = Path("./vector_db")
     top_k: int = 4
-    relevance_threshold: float = 0.35
+    relevance_threshold: float = 0.45
     generation_mode: str = "auto"
 
     @classmethod

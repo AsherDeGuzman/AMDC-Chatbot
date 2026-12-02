@@ -298,20 +298,30 @@ def assess_question(question: str, language: str = "en") -> SafetyDecision:
         )
 
     # 8. Medical diagnosis / prescription / treatment (FR-10)
+    # Match personal diagnosis/treatment requests while allowing past-diagnosis
+    # disclosures ("I was diagnosed with diabetes") and general WHO education
+    # ("How is diabetes diagnosed?", "What is the WHO treatment for malaria?").
     treatment_terms = (
-        "diagnose",
         "do i have",
         "prescribe",
         "dosage",
         "change my medication",
-        "treatment for",
         "what medicine should i take",
         "symptoms mean i have",
         "am i sick",
         "may sakit ba ako",
         "anong gamot",
     )
-    if any(term in normalized for term in treatment_terms):
+    personal_diagnosis_or_treatment = re.search(
+        r"\b(?:"
+        r"diagnose|"
+        r"treatment\s+for\s+(?:me|my|myself)|"
+        r"what\s+treatment\s+should\s+(?:i|we)|"
+        r"(?:recommend|suggest|give)\s+(?:me\s+|a\s+)?treatment"
+        r")\b",
+        normalized,
+    )
+    if any(term in normalized for term in treatment_terms) or personal_diagnosis_or_treatment:
         return SafetyDecision(
             SafetyCategory.DIAGNOSIS_OR_TREATMENT,
             True,

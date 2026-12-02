@@ -27,6 +27,11 @@ from backend.generation.safety import (
     get_escalation_note,
 )
 from backend.retrieval.embeddings import SentenceTransformerEmbedder
+from backend.retrieval.query_normalization import (
+    extract_content_terms_query,
+    is_logistics_or_clinic_query,
+    normalize_retrieval_query,
+)
 from backend.retrieval.vector_store import ChromaVectorStore, RetrievedChunk
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -131,7 +136,7 @@ class ChatService:
     store: ChunkStore
     generator: AnswerGenerator
     top_k: int = 4
-    relevance_threshold: float = 0.35
+    relevance_threshold: float = 0.45
     max_cache_entries: int = 128
     _response_cache: OrderedDict[tuple[str, str], ChatResponse] = field(
         default_factory=OrderedDict,
@@ -183,20 +188,69 @@ class ChatService:
             self._response_cache.move_to_end(cache_key)
             return cached
 
-        query_embedding = self.embedder.embed_query(question)
+        retrieval_query = normalize_retrieval_query(question)
+        query_embedding = self.embedder.embed_query(retrieval_query)
         search_params = inspect.signature(self.store.search).parameters
-        if "query_text" in search_params:
-            chunks = self.store.search(
-                query_embedding,
-                top_k=max(self.top_k, 6),
-                query_text=question,
-            )  # type: ignore[call-arg]
-        else:
-            chunks = self.store.search(query_embedding, top_k=self.top_k)
 
-        relevant_chunks = tuple(
-            chunk for chunk in chunks if chunk.distance <= self.relevance_threshold
+        def _search_store(
+            emb: list[float], text: str
+        ) -> tuple[RetrievedChunk, ...]:
+            if "query_text" in search_params:
+                return self.store.search(
+                    emb,
+                    top_k=max(self.top_k, 6),
+                    query_text=text,
+                )  # type: ignore[call-arg]
+            return self.store.search(emb, top_k=self.top_k)
+
+        is_logistics = is_logistics_or_clinic_query(question)
+        effective_threshold = (
+            min(self.relevance_threshold, 0.35)
+            if is_logistics
+            else self.relevance_threshold
         )
+
+        def _filter_relevant(
+            candidates: tuple[RetrievedChunk, ...], query_for_terms: str
+        ) -> tuple[RetrievedChunk, ...]:
+            direct = tuple(c for c in candidates if c.distance <= effective_threshold)
+            if direct or is_logistics:
+                return direct
+            # Lexical-backed rescue for short/symptom/acronym WHO queries whose
+            # dense cosine distance is moderately high (up to +0.11 above threshold)
+            # despite verbatim clinical term overlap in the retrieved chunk/title.
+            query_terms = [
+                tok
+                for tok in extract_content_terms_query(query_for_terms).split()
+                if len(tok) >= 4
+            ]
+            if not query_terms:
+                return ()
+            rescue_ceiling = min(effective_threshold + 0.11, 0.56)
+            rescued: list[RetrievedChunk] = []
+            for chunk in candidates:
+                if chunk.distance > rescue_ceiling:
+                    continue
+                haystack = f"{chunk.metadata.title} {chunk.metadata.topic} {chunk.text}".casefold()
+                hits = sum(1 for term in query_terms if term in haystack)
+                required = len(query_terms) if len(query_terms) <= 2 else max(2, (len(query_terms) + 1) // 2)
+                if hits >= required:
+                    rescued.append(chunk)
+            return tuple(rescued)
+
+        chunks = _search_store(query_embedding, retrieval_query)
+        relevant_chunks = _filter_relevant(chunks, retrieval_query)
+
+        if not relevant_chunks:
+            fallback_query = extract_content_terms_query(question)
+            if fallback_query and fallback_query.casefold() != retrieval_query.casefold():
+                fallback_embedding = self.embedder.embed_query(fallback_query)
+                fallback_chunks = _search_store(fallback_embedding, fallback_query)
+                fallback_relevant = _filter_relevant(fallback_chunks, fallback_query)
+                if fallback_relevant:
+                    query_embedding = fallback_embedding
+                    relevant_chunks = fallback_relevant
+
         if not relevant_chunks:
             response = ChatResponse(
                 answer=get_abstention_message(language),

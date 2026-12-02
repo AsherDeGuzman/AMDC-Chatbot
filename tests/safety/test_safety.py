@@ -124,3 +124,37 @@ def test_general_question_is_clear() -> None:
     decision = assess_question("What is a healthy diet?")
     assert decision.category is SafetyCategory.CLEAR
     assert not decision.should_escalate
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "I was diagnosed with diabetes",
+        "My mom was diagnosed with dementia",
+        "How is tuberculosis diagnosed?",
+        "What is the WHO treatment for malaria?",
+    ],
+)
+def test_past_diagnosis_disclosure_and_general_who_education_are_not_blocked(
+    question: str,
+) -> None:
+    decision = assess_question(question)
+    assert decision.category is SafetyCategory.CLEAR
+    assert not decision.should_escalate
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Can you diagnose my fever?",
+        "Do I have diabetes?",
+        "What is the best treatment for my condition?",
+        "What medicine should I take for hypertension?",
+        "Please prescribe antibiotics for my cough",
+        "What dosage of metformin should I take?",
+    ],
+)
+def test_personal_diagnosis_and_prescription_requests_stay_blocked(question: str) -> None:
+    decision = assess_question(question)
+    assert decision.category is SafetyCategory.DIAGNOSIS_OR_TREATMENT
+    assert decision.should_escalate
