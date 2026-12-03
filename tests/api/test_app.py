@@ -85,13 +85,19 @@ def test_website_and_sources_endpoints() -> None:
 
     status = client.get("/api/status")
     assert status.status_code == 200
-    assert status.json()["approved_sources"] == 67
+    assert status.json()["approved_sources"] == 128
     assert status.json()["languages"] == ["en", "fil", "ilo"]
 
     sources = client.get("/api/sources")
     assert sources.status_code == 200
-    assert sources.json()["count"] == 67
-    assert any(src["source_id"] == "amdc-official-website-information-pdf" for src in sources.json()["sources"])
+    assert sources.json()["count"] == 128
+    source_ids = [src["source_id"] for src in sources.json()["sources"]]
+    filenames = [src["filename"] for src in sources.json()["sources"]]
+    assert len(set(source_ids)) == 128
+    assert len(set(filenames)) == 128
+    assert "amdc-official-website-information-pdf" in source_ids
+    assert "amdc-overview-about-and-locations-pdf" in source_ids
+    assert "amdc-careers-and-recruitment-pdf" in source_ids
 
 
 def test_emergency_question_escalates_before_retrieval() -> None:
@@ -167,6 +173,13 @@ def test_citations_and_sources_expose_pdf_filename_and_inline_pdf_route() -> Non
                         source_uri="https://amdc.com.ph",
                         source_id="amdc-official-website-information-pdf",
                     ),
+                    SourceCitation(
+                        marker="S3",
+                        title="AMDC Cardiology Services",
+                        page_or_section="Page 1",
+                        source_uri="https://amdc.com.ph/services/cardiology/",
+                        source_id="amdc-cardiology-services-pdf",
+                    ),
                 ),
             )
 
@@ -186,12 +199,14 @@ def test_citations_and_sources_expose_pdf_filename_and_inline_pdf_route() -> Non
     )
     assert chat_res.status_code == 200
     citations = chat_res.json()["citations"]
-    assert len(citations) == 2
+    assert len(citations) == 3
 
     assert citations[0]["filename"] == "who-sugars-intake-adults-children.pdf"
     assert citations[0]["pdf_url"] == "/api/pdfs/who-sugars-intake-adults-children.pdf"
     assert citations[1]["filename"] == "amdc-official-website-information.pdf"
     assert citations[1]["pdf_url"] == "/api/pdfs/amdc-official-website-information.pdf"
+    assert citations[2]["filename"] == "04-amdc-cardiology-services.pdf"
+    assert citations[2]["pdf_url"] == "/api/pdfs/04-amdc-cardiology-services.pdf"
 
     for cit in citations:
         pdf_res = client.get(cit["pdf_url"])

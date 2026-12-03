@@ -15,12 +15,17 @@ from backend.retrieval.indexing import build_index_incremental
 
 def main() -> None:
     settings = Settings.from_env()
-    amdc_manifest = REPOSITORY_ROOT / "data" / "amdc" / "pdfs" / "manifest.json"
-    count = build_index_incremental(
-        amdc_manifest,
-        REPOSITORY_ROOT / settings.vector_db_path,
-        embedding_model=settings.embedding_model,
-    )
+    count = 0
+    for amdc_manifest in (
+        REPOSITORY_ROOT / "data" / "amdc" / "pdfs" / "manifest.json",
+        REPOSITORY_ROOT / "amdc-website-pdfs" / "manifest.json",
+    ):
+        if amdc_manifest.is_file():
+            count += build_index_incremental(
+                amdc_manifest,
+                REPOSITORY_ROOT / settings.vector_db_path,
+                embedding_model=settings.embedding_model,
+            )
     print(f"INDEXED_AMDC_CHUNKS={count}")
 
 

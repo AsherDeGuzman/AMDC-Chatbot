@@ -41,9 +41,11 @@ from backend.retrieval.vector_store import ChromaVectorStore, RetrievedChunk
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = REPOSITORY_ROOT / "frontend"
 DEFAULT_AMDC_MANIFEST_PATH = REPOSITORY_ROOT / "data" / "amdc" / "pdfs" / "manifest.json"
+DEFAULT_AMDC_WEBSITE_MANIFEST_PATH = REPOSITORY_ROOT / "amdc-website-pdfs" / "manifest.json"
 DEFAULT_MANIFEST_PATH = REPOSITORY_ROOT / "data" / "who" / "pdfs" / "manifest.json"
 DEFAULT_MANIFEST_PATHS: tuple[Path, ...] = (
     DEFAULT_AMDC_MANIFEST_PATH,
+    DEFAULT_AMDC_WEBSITE_MANIFEST_PATH,
     DEFAULT_MANIFEST_PATH,
 )
 

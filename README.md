@@ -51,9 +51,12 @@ AMDC-Chatbot/
 │   ├── index.html                                # Accessible chat workspace, drawers & settings modal
 │   ├── styles.css                                # Clinical light/dark themes, accessibility & shimmer styles
 │   └── app.js                                    # Chat state, local history, progressive reveal & Read Aloud
+├── amdc-website-pdfs/                            # 8 approved topic-specific AMDC website PDFs + manifest.json
 ├── data/
+│   ├── amdc/
+│   │   └── pdfs/                                 # Consolidated AMDC official website PDF + manifest.json
 │   └── who/
-│       ├── pdfs/                                 # 66 approved WHO PDFs + manifest.json
+│       ├── pdfs/                                 # 119 approved WHO PDFs + manifest.json
 │       └── topics/                               # WHO health-topics inventory (who-health-topics.txt)
 ├── docs/
 │   ├── knowledge-base-governance.md              # Document approval & provenance rules
@@ -113,7 +116,7 @@ AMDC-Chatbot/
    ```powershell
    .venv\Scripts\python.exe scripts\build_who_index_incremental.py
    ```
-   This extracts all 66 approved PDFs in `data/who/pdfs/` (31,172 chunks) and persists embeddings into `vector_db/`. On a CPU-only laptop this typically takes a few minutes on the first run.
+   This extracts all 128 approved PDFs (`data/who/pdfs/`, `data/amdc/pdfs/`, and `amdc-website-pdfs/`) and persists embeddings into `vector_db/`. On a CPU-only laptop this typically takes a few minutes on the first run.
 
 6. **Run the automated test suite:**
    ```powershell
@@ -206,7 +209,8 @@ By default, `.env.example` sets `AMDC_GENERATION_MODE=auto`.
 - `GET /` — Serves the AMDC Healthcare Chatbot web application.
 - `GET /health` — Health check (`{"status": "ok"}`).
 - `GET /api/status` — Returns indexed chunk count, approved PDF count, active generation mode, and supported languages (`["en", "fil", "ilo"]`).
-- `GET /api/sources` — Returns the approved PDF register loaded from `data/who/pdfs/manifest.json`.
+- `GET /api/sources` — Returns the approved PDF register loaded from `data/amdc/pdfs/manifest.json`, `amdc-website-pdfs/manifest.json`, and `data/who/pdfs/manifest.json`.
+- `GET /api/pdfs/{filename}` — Serves any approved PDF inline so citations open directly to the source page.
 - `POST /chat` — Accepts `{"question": "...", "language": "en" | "fil" | "ilo"}` and returns the grounded answer, citations, safety category, abstention flag, and escalation guidance.
 
 ---

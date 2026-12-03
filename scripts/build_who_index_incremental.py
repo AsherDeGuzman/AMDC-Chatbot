@@ -17,6 +17,7 @@ def main() -> None:
     for manifest in (
         REPOSITORY_ROOT / "data" / "who" / "pdfs" / "manifest.json",
         REPOSITORY_ROOT / "data" / "amdc" / "pdfs" / "manifest.json",
+        REPOSITORY_ROOT / "amdc-website-pdfs" / "manifest.json",
     ):
         if manifest.is_file():
             total += build_index_incremental(
