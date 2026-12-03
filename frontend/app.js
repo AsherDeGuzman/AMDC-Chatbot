@@ -323,7 +323,7 @@
       wrap.style.height = size + "px";
     }
     const img = document.createElement("img");
-    img.src = "/static/assets/amdc-bot-avatar.png";
+    img.src = "/static/assets/amdc-bot-avatar.png?v=2";
     img.alt = "";
     img.decoding = "async";
     wrap.appendChild(img);

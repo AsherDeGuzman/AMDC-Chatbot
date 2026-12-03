@@ -559,8 +559,8 @@ html[data-contrast="high"] :focus-visible {
 
 .hero-avatar {
   position: relative;
-  width: 104px;
-  height: 104px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   overflow: hidden;
   background: #0b4d54;
