@@ -83,3 +83,17 @@ def test_extractive_generator_drops_cutoff_boundary_fragments() -> None:
     assert "e and hand hygiene" not in result.text
     assert "diffic" not in result.text
     assert "Improved hand hygiene practices reduce" in result.text
+
+
+def test_extractive_generator_strips_who_running_headers_and_hyphens() -> None:
+    chunk = _sample_chunk(
+        "WHO| Guideline Sugars intake for adults and children 4 Remarks Recommendations • "
+        "WHO recom- mends a reduced intake of free sugars throughout the lifecourse (strong recommendation). "
+        "In both adults and children, WHO recommends reducing the intake of free sugars to less than 10% of total energy intake."
+    )
+    generator = ExtractiveGroundedGenerator()
+    result = generator.generate("What are the WHO recommendations on daily sugar intake?", (chunk,))
+    assert "WHO|" not in result.text
+    assert "recom- mends" not in result.text
+    assert "WHO recommends a reduced intake of free sugars" in result.text
+    assert "less than 10%" in result.text

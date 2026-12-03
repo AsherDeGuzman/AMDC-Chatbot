@@ -9,6 +9,7 @@ import httpx
 from backend.retrieval.vector_store import RetrievedChunk
 
 from .prompt import build_grounded_prompt
+from .text_cleanup import clean_excerpt
 
 
 class GenerationError(RuntimeError):
@@ -28,6 +29,9 @@ class SourceCitation:
     published_date: str = ""
     publisher: str = ""
     distance: float = 0.0
+    source_id: str = ""
+    filename: str = ""
+    pdf_url: str = ""
 
 
 @dataclass(frozen=True)
@@ -47,7 +51,7 @@ def build_citations(chunks: tuple[RetrievedChunk, ...]) -> tuple[SourceCitation,
             title=chunk.metadata.title,
             page_or_section=chunk.metadata.page_or_section,
             source_uri=chunk.metadata.source_uri,
-            excerpt=chunk.text.strip(),
+            excerpt=clean_excerpt(chunk.text) or chunk.text.strip(),
             version=chunk.metadata.version,
             published_date=(
                 chunk.metadata.published_date.isoformat()
@@ -56,6 +60,7 @@ def build_citations(chunks: tuple[RetrievedChunk, ...]) -> tuple[SourceCitation,
             ),
             publisher=chunk.metadata.publisher_or_owner,
             distance=float(chunk.distance),
+            source_id=chunk.metadata.source_id,
         )
         for index, chunk in enumerate(chunks, start=1)
     )

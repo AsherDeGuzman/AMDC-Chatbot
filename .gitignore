@@ -17,4 +17,7 @@ data/amdc/**
 !data/who/topics/*.md
 !data/amdc/
 !data/amdc/.gitkeep
+!data/amdc/pdfs/
+!data/amdc/pdfs/*.pdf
+!data/amdc/pdfs/*.json
 logs/

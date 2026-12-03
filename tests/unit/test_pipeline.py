@@ -35,3 +35,20 @@ def test_manifest_pipeline_produces_chunks_with_provenance(tmp_path) -> None:
     assert all(chunk.metadata.source_type.value == "who" for chunk in chunks)
     assert all(chunk.metadata.source_id.startswith("who-") for chunk in chunks)
     assert {chunk.metadata.approval_status.value for chunk in chunks} == {"approved"}
+
+
+def test_amdc_manifest_loads_and_chunks_website_pdf() -> None:
+    repository_root = Path(__file__).parents[2]
+    manifest_path = repository_root / "data" / "amdc" / "pdfs" / "manifest.json"
+
+    entries = load_manifest(manifest_path)
+
+    assert len(entries) == 1
+    assert entries[0]["source_type"] == "amdc"
+    assert entries[0]["approval_status"] == "approved"
+
+    chunks = ingest_pdf_manifest(manifest_path, chunk_size=900, overlap=180)
+    assert len(chunks) > 20
+    assert all(chunk.metadata.source_type.value == "amdc" for chunk in chunks)
+    assert any("Assumption Road" in chunk.text for chunk in chunks)
+    assert any("La Trinidad" in chunk.text for chunk in chunks)

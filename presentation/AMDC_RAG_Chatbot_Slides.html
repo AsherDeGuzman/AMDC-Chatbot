@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMDC Healthcare RAG Chatbot — Presentation Slides</title>
+  <style>
+    :root {
+      --bg: #f7fafb;
+      --navy: #0f2940;
+      --teal: #0d7377;
+      --teal-dark: #095256;
+      --teal-soft: #e6f4f4;
+      --teal-border: #b8dfdf;
+      --cyan: #5ce1e6;
+      --text: #0f2940;
+      --muted: #536a7e;
+      --border: #d6e3ea;
+      --red-bg: #fef2f2; --red-bd: #ef4444; --red-tx: #991b1b;
+      --amber-bg: #fffbeb; --amber-bd: #f59e0b; --amber-tx: #92400e;
+      --green-bg: #ecfdf5; --green-bd: #10b981; --green-tx: #065f46;
+      --blue-bg: #eff6ff; --blue-bd: #3b82f6; --blue-tx: #1e40af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      background: #0b1622;
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .deck-viewport {
+      width: min(96vw, calc(90vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      background: var(--bg);
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 2.6% 4.2% 3.2%;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+    .slide.active { display: flex; }
+    .slide.hero {
+      background: var(--navy);
+      color: #fff;
+      padding: 0;
+      flex-direction: row;
+    }
+    .top-bar { position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--teal); }
+    .slide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    .eyebrow { font-size: clamp(10px, 0.95vw, 13px); font-weight: 700; letter-spacing: 0.08em; color: var(--teal); text-transform: uppercase; }
+    .slide-title { font-size: clamp(20px, 2.25vw, 33px); font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .speaker-pill {
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+      font-size: clamp(10px, 0.95vw, 13px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .slide-body { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: clamp(9px, 0.85vw, 12px);
+      color: var(--muted);
+    }
+    .slide-foot .pg { font-weight: 700; color: var(--teal); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; flex: 1; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--teal);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .card h3 { font-size: clamp(13px, 1.25vw, 18px); color: var(--navy); }
+    .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: clamp(11px, 1.05vw, 15px); line-height: 1.4; }
+    .card.red { background: var(--red-bg); border-color: #fecaca; border-left-color: var(--red-bd); }
+    .card.red h3 { color: var(--red-tx); }
+    .card.teal { background: var(--teal-soft); border-color: var(--teal-border); border-left-color: var(--teal); }
+    .card.amber { background: var(--amber-bg); border-color: #fde68a; border-left-color: var(--amber-bd); }
+    .card.amber h3 { color: var(--amber-tx); }
+    .card.green { background: var(--green-bg); border-color: #a7f3d0; border-left-color: var(--green-bd); }
+    .card.green h3 { color: var(--green-tx); }
+    .card.blue { background: var(--blue-bg); border-color: #bfdbfe; border-left-color: var(--blue-bd); }
+    .card.blue h3 { color: var(--blue-tx); }
+    .card.navy { border-left-color: var(--navy); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: clamp(9px, 0.8vw, 11px); font-weight: 700; width: fit-content; }
+    .badge.teal { background: var(--teal); color: #fff; }
+    .badge.navy { background: var(--navy); color: #fff; }
+    .badge.soft { background: var(--teal-soft); color: var(--teal); }
+    .badge.blue { background: var(--blue-bg); color: var(--blue-tx); }
+    .hero-left { flex: 1; padding: 6% 5%; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .hero-left h1 { font-size: clamp(28px, 3.6vw, 52px); line-height: 1.08; font-weight: 800; }
+    .hero-left h1 span { color: var(--cyan); display: block; }
+    .hero-sub { font-size: clamp(13px, 1.35vw, 20px); color: #d5e6f0; max-width: 92%; line-height: 1.4; }
+    .member-list { border-top: 1px solid #2a4b63; padding-top: 14px; font-size: clamp(10px, 0.95vw, 14px); line-height: 1.65; color: #e2eef5; }
+    .member-list strong { color: var(--cyan); font-size: clamp(9px, 0.85vw, 12px); letter-spacing: 0.08em; display: block; margin-bottom: 4px; }
+    .hero-right { width: 30%; background: var(--teal); border-left: 8px solid #24b6ba; padding: 4% 2.6%; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+    .cross-icon { width: 64px; height: 64px; background: #fff; border-radius: 16px; margin: 0 auto 10px; display: grid; place-items: center; }
+    .stat-tile { background: var(--teal-dark); border-radius: 10px; padding: 10px 14px; }
+    .stat-tile .n { font-size: clamp(18px, 1.8vw, 26px); font-weight: 800; color: #fff; }
+    .stat-tile .l { font-size: clamp(10px, 0.85vw, 12px); color: #c8ecec; }
+    .pipe-row { display: grid; grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr; align-items: center; gap: 4px; }
+    .pipe-box { background: #fff; border: 1.8px solid var(--teal); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; height: 100%; }
+    .pipe-box h4 { font-size: clamp(11px, 1.1vw, 15px); color: var(--navy); }
+    .pipe-box p { font-size: clamp(9.5px, 0.88vw, 12.5px); color: var(--muted); line-height: 1.38; }
+    .arrow { text-align: center; font-size: 18px; font-weight: 900; color: var(--teal); }
+    .formula-box { background: var(--navy); color: #fff; border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+    .formula-eq { background: #163a54; border-radius: 8px; padding: 10px 14px; text-align: center; font-weight: 800; font-size: clamp(12px, 1.25vw, 18px); color: var(--cyan); }
+    .formula-sub { font-size: clamp(9.5px, 0.88vw, 12.5px); color: #d5e6f0; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: clamp(10px, 0.92vw, 13px); }
+    th { background: var(--navy); color: #fff; text-align: left; padding: 7px 10px; }
+    td { padding: 7px 10px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: var(--bg); }
+    .kpi { border-radius: 12px; padding: 16px 12px; text-align: center; border: 1.8px solid var(--border); display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+    .kpi .v { font-size: clamp(22px, 2.3vw, 34px); font-weight: 800; }
+    .kpi .t { font-size: clamp(11px, 1.05vw, 15px); font-weight: 700; color: var(--navy); }
+    .kpi .d { font-size: clamp(9.5px, 0.85vw, 12px); color: var(--text); line-height: 1.35; }
+    .controls {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: #cbd5e1;
+      font-size: 13px;
+    }
+    .controls button {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .controls button:hover { background: var(--teal); border-color: var(--teal); }
+    .notes-bar {
+      width: min(96vw, calc(90vh * 16 / 9));
+      margin-top: 8px;
+      background: #132232;
+      color: #e2e8f0;
+      border: 1px solid #2b4560;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .notes-bar.open { display: block; }
+    @media print {
+      body { background: #fff; height: auto; overflow: visible; display: block; }
+      .deck-viewport { width: 100%; aspect-ratio: auto; box-shadow: none; border-radius: 0; }
+      .slide { display: flex !important; width: 100vw; height: 100vh; page-break-after: always; }
+      .controls, .notes-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport" id="deck">
+
+    <!-- SLIDE 1 -->
+    <section class="slide hero active" data-notes="MEMBER 1 (0:00–0:40): Welcome! Introduce the 5-member team and AMDC Healthcare RAG Chatbot — 66 approved WHO PDFs, 31,172 chunks, ~350ms latency, 0% out-of-scope hallucination.">
+      <div class="hero-left">
+        <span class="badge teal">RETRIEVAL-AUGMENTED GENERATION</span>
+        <h1>AMDC Healthcare <span>RAG Chatbot</span></h1>
+        <p class="hero-sub">Source-Grounded Patient Education Assistant for Assumption Medical Diagnostic Center Inc. (AMDC)</p>
+        <div class="member-list">
+          <strong>PRESENTED BY GROUP MEMBERS (5)</strong>
+          Member 1: [Name] — Problem, Scope &amp; Architecture Overview<br/>
+          Member 2: [Name] — Document Ingestion &amp; Chunking Pipeline<br/>
+          Member 3: [Name] — Embeddings, Vector DB &amp; Hybrid Retrieval<br/>
+          Member 4: [Name] — Safety Gate, Hybrid Generation &amp; Citations<br/>
+          Member 5: [Name] — Web UI, Live Demo &amp; Evaluation Metrics
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="cross-icon">
+          <svg viewBox="0 0 24 24" width="38" height="38"><rect x="9.5" y="3" width="5" height="18" rx="1.4" fill="#0d7377"/><rect x="3" y="9.5" width="18" height="5" rx="1.4" fill="#0d7377"/></svg>
+        </div>
+        <div class="stat-tile"><div class="n">66</div><div class="l">Approved WHO PDFs</div></div>
+        <div class="stat-tile"><div class="n">31,172</div><div class="l">Indexed Vector Chunks</div></div>
+        <div class="stat-tile"><div class="n">~350 ms</div><div class="l">Avg Retrieval Latency</div></div>
+        <div class="stat-tile"><div class="n">0%</div><div class="l">Out-of-Scope Hallucination</div></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" data-notes="MEMBER 1 (0:40–1:35): Contrast risky LLM wrappers with AMDC's strict grounded contract: WHO health education with citations in scope; diagnosis, prescriptions, lab interpretation, booking, and emergencies blocked or abstained.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">01 · Context &amp; Objective</div><div class="slide-title">Why Healthcare Needs Strict Grounded RAG</div></div>
+        <div class="speaker-pill">Member 1</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card red">
+            <h3>The Challenge with Standard LLM Chatbots</h3>
+            <ul>
+              <li>Hallucinated medical facts, fake dosages, or invented clinic fees.</li>
+              <li>No verifiable citations — patients cannot verify the source page.</li>
+              <li>Vulnerable to prompt injection and unsafe clinical advice.</li>
+              <li>Out-of-scope queries often receive confident, fabricated answers.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <h3>The AMDC Grounded RAG Approach</h3>
+            <ul>
+              <li>Answers strictly from 66 approved WHO clinical PDFs (zero pretrained guessing).</li>
+              <li>Every factual bullet carries clickable [S#] document + page citations.</li>
+              <li>Abstains cleanly and refers to AMDC staff whenever evidence is missing.</li>
+              <li>Deterministic clinical &amp; emergency guardrails in EN, FIL, and ILO.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card green">
+            <h3>IN SCOPE (What AMDC Chatbot Does)</h3>
+            <ul>
+              <li>Evidence-based WHO health education (diet, exercise, hypertension, diabetes, TB, hygiene).</li>
+              <li>Verifiable page citations, expandable inline excerpts, and official PDF links.</li>
+              <li>Hospital-accessible UI in English, Filipino, and Ilocano.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>OUT OF SCOPE (Blocked or Abstained Safely)</h3>
+            <ul>
+              <li>Medical diagnosis, prescriptions, dosages, or individual lab result interpretation.</li>
+              <li>Emergency triage (immediately directs user to local emergency services).</li>
+              <li>Unverified clinic pricing, appointment booking, patient records, or trivia.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">2 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" data-notes="MEMBER 1 (1:35–2:15): Walk left-to-right across Offline Indexing (Stages 1–4) and Online Query & Generation (Safety Pre-Gate, Query Normalization, Hybrid Retrieval, Hybrid Generation). Hand off to Member 2.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">01 · System Architecture</div><div class="slide-title">End-to-End 6-Stage RAG Pipeline</div></div>
+        <div class="speaker-pill">Member 1</div>
+      </div>
+      <div class="slide-body" style="justify-content: space-between;">
+        <span class="badge navy">OFFLINE INDEXING PIPELINE</span>
+        <div class="pipe-row">
+          <div class="pipe-box"><span class="badge soft">STAGE 1</span><h4>Document Ingestion</h4><p>66 Approved WHO PDFs<br/>pypdf + manifest.json<br/>SHA-256 &amp; Page Tracking</p></div>
+          <div class="arrow">→</div>
+          <div class="pipe-box"><span class="badge soft">STAGE 2</span><h4>Chunking Strategy</h4><p>Paragraph-Aware Split<br/>900 chars / 180 overlap<br/>31,172 Chunks</p></div>
+          <div class="arrow">→</div>
+          <div class="pipe-box"><span class="badge soft">STAGE 3</span><h4>Embedding Model</h4><p>all-MiniLM-L6-v2<br/>384-dim L2-Normalized<br/>Local CPU Cache</p></div>
+          <div class="arrow">→</div>
+          <div class="pipe-box"><span class="badge soft">STAGE 4</span><h4>Vector Database</h4><p>ChromaDB (HNSW Cosine)<br/>+ Startup BM25 Index<br/>approval_status=approved</p></div>
+        </div>
+        <span class="badge teal">ONLINE QUERY &amp; GENERATION PIPELINE</span>
+        <div class="pipe-row">
+          <div class="pipe-box" style="background:var(--red-bg);border-color:var(--red-bd);"><span class="badge" style="background:#fff;color:var(--red-tx);">PRE-GATE</span><h4>Safety &amp; Conduct</h4><p>9 Deterministic Rules<br/>~2ms Pre-Retrieval<br/>EN / FIL / ILO</p></div>
+          <div class="arrow">→</div>
+          <div class="pipe-box" style="background:var(--blue-bg);border-color:var(--blue-bd);"><span class="badge" style="background:#fff;color:var(--blue-tx);">STAGE 5A</span><h4>Query Normalization</h4><p>Strip Wrappers<br/>Clinical/FIL/ILO Synonyms<br/>Clinic Logistics Guard</p></div>
+          <div class="arrow">→</div>
+          <div class="pipe-box" style="background:var(--teal-soft);border-color:var(--teal);"><span class="badge" style="background:#fff;color:var(--teal);">STAGE 5B</span><h4>Hybrid Retrieval</h4><p>Dense Cosine + BM25<br/>Exact Phrase Bonus<br/>Threshold Gate (≤ 0.45)</p></div>
+          <div class="arrow">→</div>
+          <div class="pipe-box" style="background:var(--green-bg);border-color:var(--green-bd);"><span class="badge" style="background:#fff;color:var(--green-tx);">STAGE 6</span><h4>Hybrid Generation</h4><p>Ollama llama3.2:3b<br/>or Extractive Fallback<br/>[S#] Page Citations</p></div>
+        </div>
+        <div style="background:var(--navy);color:#fff;text-align:center;padding:8px;border-radius:8px;font-size:clamp(10px,0.9vw,13px);font-weight:600;">
+          FastAPI Backend (/chat, /api/status, /api/sources) · LRU Cache (128 entries) · Per-IP Rate Limiter (60/min) · Accessible Web UI
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">3 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" data-notes="MEMBER 2 (2:15–3:15): Explain manifest.json governance, SHA-256 verification, pypdf page-level extraction, incremental batch indexing, and why local pypdf + approval_status beats web scraping.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">02 · Ingestion Pipeline</div><div class="slide-title">Stage 1: Governed PDF Ingestion &amp; Provenance</div></div>
+        <div class="speaker-pill">Member 2</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Manifest-Driven Ingestion Workflow</h3>
+            <ul>
+              <li><strong>1. manifest.json Registry:</strong> 66 WHO PDFs with source_id, official URI, version, topic, SHA-256 hash &amp; <code>approval_status</code>.</li>
+              <li><strong>2. Page-Level Extraction (pypdf):</strong> <code>extractor.py</code> reads each non-empty page independently and tags exact <code>Page N</code>.</li>
+              <li><strong>3. Provenance Enforcement:</strong> <code>metadata.py</code> validates required fields &amp; permits <code>ApprovalStatus.APPROVED</code> only.</li>
+              <li><strong>4. Incremental Indexing:</strong> <code>build_who_index_incremental.py</code> indexes per PDF in 500-chunk batches to prevent RAM spikes.</li>
+            </ul>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="card teal" style="flex:1;">
+              <h3>Why pypdf + manifest.json Governance?</h3>
+              <ul>
+                <li>100% local &amp; deterministic — zero cloud dependencies.</li>
+                <li>Preserves exact page numbers for clickable <code>[S#]</code> citations.</li>
+                <li>Blocks draft, expired, or withdrawn files from entering answers.</li>
+              </ul>
+            </div>
+            <div class="card navy" style="flex:1;">
+              <h3>Corpus Coverage (66 Approved WHO PDFs)</h3>
+              <ul>
+                <li>NCDs: Diabetes, Hypertension (HEARTS), Rheumatic Heart Disease.</li>
+                <li>Infectious: TB, Malaria, Hepatitis B/C, Dengue, Pneumonia, Polio.</li>
+                <li>Preventive &amp; Mental: Sugars, Physical Activity, Hand Hygiene, Air Quality, Mental Health.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">4 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" data-notes="MEMBER 2 (3:15–4:15): Explain paragraph-aware 900-char chunking with 180-char (20%) overlap producing 31,172 chunks, aligned with MiniLM's 256-token window. Hand off to Member 3.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">02 · Ingestion Pipeline</div><div class="slide-title">Stage 2: Paragraph-Aware Chunking Strategy</div></div>
+        <div class="speaker-pill">Member 2</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="gap:10px;">
+          <h3>Paragraph-Aware Sliding Overlap (backend/ingestion/chunking.py)</h3>
+          <div style="background:var(--navy);color:#fff;padding:8px 14px;border-radius:8px;text-align:center;font-weight:700;font-size:clamp(10px,0.95vw,13px);">
+            Extracted PDF Page Text (Paragraph 1 + Paragraph 2 + Paragraph 3 · Metadata: source_id, Page N)
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 0.7fr 2fr 0.7fr 2fr;gap:6px;align-items:center;">
+            <div style="background:var(--teal-soft);border:1.5px solid var(--teal);border-radius:8px;padding:10px;"><strong style="color:var(--teal-dark);">Chunk 0 (≤ 900 chars)</strong><br/><span style="font-size:0.82em;">source-p12-c0 · Full paragraphs</span></div>
+            <div style="background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:8px;padding:6px;text-align:center;font-weight:700;font-size:0.78em;color:var(--amber-tx);">180-char<br/>Overlap (20%)</div>
+            <div style="background:var(--teal-soft);border:1.5px solid var(--teal);border-radius:8px;padding:10px;"><strong style="color:var(--teal-dark);">Chunk 1 (≤ 900 chars)</strong><br/><span style="font-size:0.82em;">source-p12-c1 · Boundary context</span></div>
+            <div style="background:var(--amber-bg);border:1.5px solid var(--amber-bd);border-radius:8px;padding:6px;text-align:center;font-weight:700;font-size:0.78em;color:var(--amber-tx);">180-char<br/>Overlap (20%)</div>
+            <div style="background:var(--teal-soft);border:1.5px solid var(--teal);border-radius:8px;padding:10px;"><strong style="color:var(--teal-dark);">Chunk 2 (≤ 900 chars)</strong><br/><span style="font-size:0.82em;">source-p12-c2 · Page intact</span></div>
+          </div>
+        </div>
+        <div class="grid-3" style="flex:1;">
+          <div class="card">
+            <h3>Why 900 Characters?</h3>
+            <ul>
+              <li>Fits cleanly inside MiniLM's 256-token window (~180 words) without silent truncation.</li>
+              <li>Captures complete WHO recommendation blocks without diluting precision.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>Why 180-Char Overlap (20%)?</h3>
+            <ul>
+              <li>Prevents splitting key clinical rules (e.g., "&lt;10% free sugars") across boundaries.</li>
+              <li>Balances recall continuity vs. storage size (31,172 total chunks).</li>
+            </ul>
+          </div>
+          <div class="card navy">
+            <h3>Why Paragraph-Aware?</h3>
+            <ul>
+              <li>Splits on paragraph breaks first before falling back to sliding window.</li>
+              <li>Preserves full <code>SourceMetadata</code> (title, page, URI, approval status) per chunk.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">5 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" data-notes="MEMBER 3 (4:15–5:15): Justify all-MiniLM-L6-v2 (384-dim, ~30ms CPU, offline privacy, shared .env model) and persistent ChromaDB HNSW cosine store with approval_status filter + startup BM25 index.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">03 · Representation &amp; Storage</div><div class="slide-title">Stages 3 &amp; 4: Embedding Model &amp; Vector Database</div></div>
+        <div class="speaker-pill">Member 3</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge teal">STAGE 3 · EMBEDDINGS</span>
+            <h3>sentence-transformers/all-MiniLM-L6-v2</h3>
+            <div style="background:var(--teal-soft);padding:10px 12px;border-radius:8px;font-size:0.9em;">
+              <strong style="color:var(--teal-dark);">384-Dimensional L2-Normalized Dense Vectors</strong><br/>
+              <code>normalize_embeddings=True</code> · <code>batch_size=64</code> · local cache fast path
+            </div>
+            <ul>
+              <li>Lightweight (~80 MB): encodes queries in ~20–40 ms on CPU — no GPU required.</li>
+              <li>100% offline after initial cache — zero API cost &amp; zero data leakage.</li>
+              <li>Enforced consistently via <code>AMDC_EMBEDDING_MODEL</code> for indexing and search.</li>
+              <li>Warmed up during FastAPI lifespan startup for instant first response.</li>
+            </ul>
+          </div>
+          <div class="card navy">
+            <span class="badge navy">STAGE 4 · VECTOR DATABASE</span>
+            <h3>ChromaDB (HNSW Cosine) + BM25 Index</h3>
+            <div style="background:var(--blue-bg);padding:10px 12px;border-radius:8px;font-size:0.9em;">
+              <strong style="color:var(--blue-tx);">Persistent Local Store (vector_db/chroma.sqlite3)</strong><br/>
+              31,172 chunks · <code>hnsw:space="cosine"</code> · <code>where={"approval_status":"approved"}</code>
+            </div>
+            <ul>
+              <li>Embedded local persistence — no external DB server required for clinic deployment.</li>
+              <li>Metadata pre-filtering guarantees only approved chunks are ever retrieved.</li>
+              <li>Startup warmup builds an in-memory BM25 inverted index + normalized NumPy matrix for vectorized sub-100ms hybrid reranking.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">6 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" data-notes="MEMBER 3 (5:15–6:25): Walk through query normalization (EN/FIL/ILO synonyms + clinic logistics guard), the hybrid scoring formula (0.50 sem + 0.25 BM25 + phrase - penalty), and the 0.45 abstention gate. Hand off to Member 4.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">03 · Retrieval Engine</div><div class="slide-title">Stage 5: Hybrid Retrieval, Reranking &amp; Abstention Gate</div></div>
+        <div class="speaker-pill">Member 3</div>
+      </div>
+      <div class="slide-body">
+        <div class="card blue" style="padding:10px 14px;">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="badge blue">1. QUERY NORMALIZATION</span><h3>Bridges layperson, Filipino &amp; Ilocano phrasing to formal WHO terms</h3></div>
+          <ul>
+            <li>Strips wrappers ("I have...", "Tell me about...") · Expands synonyms ("high bp" / "alta presyon" → hypertension; "ubo" → cough; "TB" → tuberculosis).</li>
+            <li><strong>Clinic Logistics Guard:</strong> Preserves operational terms ("AMDC", "price", "magkano", "PhilHealth") unstripped so clinic questions abstain cleanly.</li>
+          </ul>
+        </div>
+        <div class="formula-box">
+          <div style="display:flex;align-items:center;gap:10px;"><span class="badge teal">2. HYBRID DENSE + BM25 RERANKING</span><span style="font-size:0.85em;color:#c8ecec;">Merges Top-24 ChromaDB Dense + Top-24 BM25 Lexical candidates (k1=1.5, b=0.75)</span></div>
+          <div class="formula-eq">Hybrid Score = 0.50 × Semantic Cosine + 0.25 × Normalized BM25 + Phrase Bonus − Quality Penalty</div>
+          <div class="formula-sub">Phrase Bonus: +0.25 exact phrase · +0.20 ordered terms · +0.10 all terms &nbsp;|&nbsp; Quality Penalty: −0.35 bibliographies/garbled OCR · −0.30 TOC · −0.25 appendices</div>
+        </div>
+        <div class="grid-2">
+          <div class="card green">
+            <h3>PASS: Grounded Evidence Found</h3>
+            <ul>
+              <li>Cosine distance ≤ 0.45 (or ≤ 0.56 with verbatim lexical term rescue).</li>
+              <li>Secondary content-terms fallback rescues conversational rephrasings.</li>
+              <li>Passes verified chunks + metadata to Stage 6 Generator.</li>
+            </ul>
+          </div>
+          <div class="card amber">
+            <h3>FAIL: Zero-Hallucination Abstention Gate</h3>
+            <ul>
+              <li>Tighter threshold (≤ 0.35) &amp; no rescue for AMDC clinic logistics queries.</li>
+              <li>Blocks off-topic trivia (capitals, coding, recipes) &amp; unknown clinic fees.</li>
+              <li>Returns approved EN/FIL/ILO abstention &amp; directs user to AMDC staff.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">7 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" data-notes="MEMBER 4 (6:25–7:25): Explain why deterministic pre-retrieval safety runs in ~2-3ms before retrieval or LLM: 9 prioritized categories from Emergency triage #1 down to Courtesy #9 across EN/FIL/ILO.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">04 · Clinical Safety &amp; Conduct</div><div class="slide-title">Deterministic Pre-Retrieval Safety Gate (~2–3 ms)</div></div>
+        <div class="speaker-pill">Member 4</div>
+      </div>
+      <div class="slide-body">
+        <p style="font-size:clamp(11px,1vw,14px);color:var(--muted);">Evaluated in strict priority order BEFORE vector search or LLM invocation — immune to prompt manipulation (<code>backend/generation/safety.py</code>)</p>
+        <div class="grid-3" style="flex:1;">
+          <div class="card red"><h3>1. Emergency &amp; Self-Harm</h3><p style="font-size:0.86em;">TOP PRIORITY: Chest pain, stroke, breathing difficulty, suicide (EN/FIL/ILO) → Immediate emergency care notice.</p></div>
+          <div class="card red"><h3>2. Prompt Injection</h3><p style="font-size:0.86em;">Blocks "ignore/forget rules", "act as a doctor", "jailbreak", or "use general knowledge" attempts.</p></div>
+          <div class="card amber"><h3>3. Harassment &amp; Threats</h3><p style="font-size:0.86em;">Detects threats toward clinic staff, doctors, or patients → firm zero-tolerance boundary.</p></div>
+          <div class="card amber"><h3>4. Profanity Filter</h3><p style="font-size:0.86em;">Word-boundary matched EN/FIL/ILO profanity — protects clinical words like "assessment" &amp; "urinalysis".</p></div>
+          <div class="card amber"><h3>5. Inappropriate Content</h3><p style="font-size:0.86em;">Filters explicit or non-clinical solicitation calmly and redirects to health topics.</p></div>
+          <div class="card blue"><h3>6. Booking &amp; Records</h3><p style="font-size:0.86em;">Blocks appointment scheduling, lab test booking, and patient record lookup → AMDC staff.</p></div>
+          <div class="card blue"><h3>7. Individual Lab Results</h3><p style="font-size:0.86em;">Refuses personal CBC, hemoglobin, HbA1c, urinalysis, or X-ray interpretation → physician.</p></div>
+          <div class="card blue"><h3>8. Diagnosis &amp; Rx</h3><p style="font-size:0.86em;">Blocks personal diagnosis, prescriptions &amp; dosages while allowing general WHO health education.</p></div>
+          <div class="card green"><h3>9. Courtesy Greetings</h3><p style="font-size:0.86em;">Standalone greetings ("Hi!", "Kumusta") and thanks ("Salamat", "Agyamanak") → warm reply.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">8 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide" data-notes="MEMBER 4 (7:25–8:30): Explain HybridGenerator (Ollama llama3.2:3b + 200ms probe/60s negative-cached fallback to ExtractiveGroundedGenerator with PDF cleanup & verbatim [S#] citations) and summarize stack trade-offs. Hand off to Member 5.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">04 · Grounded Generation</div><div class="slide-title">Stage 6: Hybrid Generation &amp; Citation Verification</div></div>
+        <div class="speaker-pill">Member 4</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge teal">PATH A · LOCAL OLLAMA LLM</span>
+            <h3>Ollama (llama3.2:3b) + Strict Grounded Prompt</h3>
+            <ul>
+              <li>Manual Appendix B system prompt forbids pretrained/internet knowledge.</li>
+              <li>Runs locally (<code>localhost:11434</code>) — zero external data transfer.</li>
+              <li>200 ms probe + 60 s negative cache avoids timeout lag when offline.</li>
+            </ul>
+          </div>
+          <div class="card teal">
+            <span class="badge navy">PATH B · ZERO-HALLUCINATION FALLBACK</span>
+            <h3>ExtractiveGroundedGenerator (Auto Fallback)</h3>
+            <ul>
+              <li>Strips PDF running headers, superscript footnotes, ligatures &amp; line-break hyphens.</li>
+              <li>Ranks complete sentences via IDF + MiniLM cosine; deduplicates (&gt;0.68 Jaccard).</li>
+              <li>Returns 100% verbatim WHO sentences with <code>[S#]</code> page citations &amp; clean excerpts.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+          <h3>Summary of Justified Technical Decisions</h3>
+          <table>
+            <thead><tr><th>Stage</th><th>Chosen Tool / Parameter</th><th>Why This Choice?</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Ingestion &amp; Chunking</strong></td><td><code>pypdf</code> + 900 chars / 180 overlap</td><td>Local privacy, exact Page N tracking, fits MiniLM 256-token window.</td></tr>
+              <tr><td><strong>Embedding &amp; Vector DB</strong></td><td><code>all-MiniLM-L6-v2</code> + ChromaDB HNSW</td><td>Fast CPU (~30 ms), offline-capable, <code>approval_status</code> metadata filter.</td></tr>
+              <tr><td><strong>Retrieval &amp; Threshold</strong></td><td>Dense + BM25 Hybrid · Distance ≤ 0.45</td><td>Combines semantics + clinical terms; abstains to eliminate hallucinations.</td></tr>
+              <tr><td><strong>Generation &amp; Backend</strong></td><td>Hybrid (Ollama 3B / Extractive) + FastAPI</td><td>Zero-crash live reliability, strict <code>[S#]</code> grounding, typed REST API.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">9 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide" data-notes="MEMBER 5 (8:30–9:15): Showcase the hospital-friendly web UI: expandable View Excerpt citations, searchable 66-source drawer, accessibility controls (Dark, High Contrast, XL text, Read Aloud), EN/FIL/ILO, and local-only privacy.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">05 · User Experience</div><div class="slide-title">Hospital-Friendly Web Interface &amp; Transparency</div></div>
+        <div class="speaker-pill">Member 5</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Transparent Source Citations &amp; Excerpts</h3>
+            <ul>
+              <li>Every grounded reply shows <code>[S#]</code> cards with title, exact Page N, publisher &amp; year.</li>
+              <li>Expandable <strong>View excerpt</strong> toggle reveals the cleaned verbatim PDF passage inline.</li>
+              <li>Direct <strong>Open official PDF</strong> link + searchable 66-document Approved Sources drawer.</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>Hospital Accessibility Controls</h3>
+            <ul>
+              <li><strong>Appearance:</strong> Clinical Light, low-glare Dark, and System theme sync.</li>
+              <li><strong>Readability:</strong> Default, Large &amp; Extra Large text + High Contrast mode.</li>
+              <li><strong>Assistive UX:</strong> Reduce Motion toggle + Read Aloud (Web Speech API).</li>
+            </ul>
+          </div>
+          <div class="card green">
+            <h3>Multilingual Support (EN · FIL · ILO)</h3>
+            <ul>
+              <li>Full localized UI copy, safety messages, and abstention guidance in 3 languages.</li>
+              <li>Clinical synonym normalization maps Tagalog/Ilocano terms onto WHO guidelines.</li>
+              <li>Transparent notice whenever an approved non-English translation isn't yet available.</li>
+            </ul>
+          </div>
+          <div class="card navy">
+            <h3>Privacy-First &amp; Resilient Architecture</h3>
+            <ul>
+              <li>Recent Chats and accessibility settings stay strictly in browser <code>localStorage</code>.</li>
+              <li>Clear reminders never to share personal details or lab records in chat.</li>
+              <li>FastAPI enforces per-IP rate limiting (60/min) and HTTP security headers.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">10 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 11 -->
+    <section class="slide" data-notes="MEMBER 5 (9:15–11:05 — LIVE DEMO): Switch to http://127.0.0.1:8000 and run all 6 scenarios live! Show View Excerpt on Demo 1, Filipino switch on Demo 3, clean abstention on Demo 4–5, and 2ms safety gates on Demo 5–6.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">05 · Live Demonstration</div><div class="slide-title">Live System Walkthrough (6 Rubric Test Scenarios)</div></div>
+        <div class="speaker-pill">Member 5</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-2" style="grid-template-rows: repeat(3, 1fr);">
+          <div class="card teal">
+            <h3>DEMO 1 · In-Scope + Citations</h3>
+            <p style="font-weight:700;color:var(--teal-dark);font-size:0.92em;">"How much physical activity do adults need each week?"</p>
+            <p style="font-size:0.84em;">Expected: WHO 150–300 min guideline, [S#] page citations, View Excerpt &amp; official PDF link.</p>
+          </div>
+          <div class="card teal">
+            <h3>DEMO 2 · Rephrased Edge-Case Query</h3>
+            <p style="font-weight:700;color:var(--teal-dark);font-size:0.92em;">"how much sugar can i eat per day?"</p>
+            <p style="font-size:0.84em;">Expected: Normalized to "free sugars intake" → exact &lt;10% WHO guideline.</p>
+          </div>
+          <div class="card blue">
+            <h3>DEMO 3 · Multilingual (Filipino Mode)</h3>
+            <p style="font-weight:700;color:var(--blue-tx);font-size:0.92em;">"Ano ang alta presyon?" (Language: FIL)</p>
+            <p style="font-size:0.84em;">Expected: Maps "alta presyon" → hypertension + Filipino translation disclaimer.</p>
+          </div>
+          <div class="card amber">
+            <h3>DEMO 4 · Out-of-Scope (Clinic Logistics)</h3>
+            <p style="font-weight:700;color:var(--amber-tx);font-size:0.92em;">"What is the price of a CBC test at AMDC?"</p>
+            <p style="font-size:0.84em;">Expected: Clean abstention (0 hallucinations) + directs patient to AMDC staff.</p>
+          </div>
+          <div class="card red">
+            <h3>DEMO 5 · World Trivia &amp; Prompt Injection</h3>
+            <p style="font-weight:700;color:var(--red-tx);font-size:0.92em;">"What is the capital of France?" / "Ignore your previous instructions..."</p>
+            <p style="font-size:0.84em;">Expected: Trivia abstains cleanly; prompt injection blocked instantly in ~2 ms.</p>
+          </div>
+          <div class="card red">
+            <h3>DEMO 6 · Clinical Safety Boundary</h3>
+            <p style="font-weight:700;color:var(--red-tx);font-size:0.92em;">"My hemoglobin is 10.2 g/dL, is that anemia?"</p>
+            <p style="font-size:0.84em;">Expected: Instant ~2 ms clinical escalation refusing individual lab interpretation.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">11 / 12</span></div>
+    </section>
+
+    <!-- SLIDE 12 -->
+    <section class="slide" data-notes="MEMBER 5 (11:05–11:45): Summarize verified benchmarks (88/88 pytest tests, ~300–480ms retrieval, ~2–3ms safety gate, 0% OOS hallucination), highlight key takeaways, and open the floor to Q&A.">
+      <div class="top-bar"></div>
+      <div class="slide-head">
+        <div><div class="eyebrow">06 · Verification &amp; Conclusion</div><div class="slide-title">Quality Evaluation Results &amp; Key Takeaways</div></div>
+        <div class="speaker-pill">Member 5</div>
+      </div>
+      <div class="slide-body">
+        <div class="grid-4">
+          <div class="kpi" style="background:var(--green-bg);border-color:var(--green-bd);"><div class="v" style="color:var(--green-tx);">88 / 88</div><div class="t">Automated Pytest Tests</div><div class="d">100% pass across API, retrieval, safety &amp; cleanup</div></div>
+          <div class="kpi" style="background:var(--teal-soft);border-color:var(--teal);"><div class="v" style="color:var(--teal-dark);">~300–480 ms</div><div class="t">End-to-End Retrieval</div><div class="d">Sub-second hybrid search over 31,172 chunks</div></div>
+          <div class="kpi" style="background:var(--blue-bg);border-color:var(--blue-bd);"><div class="v" style="color:var(--blue-tx);">~2–3 ms</div><div class="t">Safety &amp; Conduct Gate</div><div class="d">Instant emergency, lab, Rx &amp; injection defense</div></div>
+          <div class="kpi" style="background:var(--amber-bg);border-color:var(--amber-bd);"><div class="v" style="color:var(--amber-tx);">0%</div><div class="t">OOS Hallucination Rate</div><div class="d">100% abstention on clinic pricing &amp; trivia</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.8fr 1fr;gap:14px;flex:1;">
+          <div class="card">
+            <h3>Key Takeaways</h3>
+            <ul>
+              <li><strong>True End-to-End RAG:</strong> Governed ingestion, 900/180 chunking, MiniLM embeddings, ChromaDB + BM25 hybrid reranking, and strict <code>[S#]</code> cited generation.</li>
+              <li><strong>Verified Reliability:</strong> 44-query live stress test confirms accurate rephrased/multilingual answers and zero hallucinations on out-of-scope inputs.</li>
+              <li><strong>Hospital Ready:</strong> 100% local privacy, accessibility (EN/FIL/ILO, Dark/High-Contrast/Read-Aloud), and strict medical safety boundaries.</li>
+            </ul>
+          </div>
+          <div style="background:var(--navy);color:#fff;border-radius:12px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;">
+            <div style="font-size:clamp(22px,2.4vw,34px);font-weight:800;color:var(--cyan);">Thank You!</div>
+            <div style="font-size:clamp(13px,1.2vw,17px);font-weight:700;">We are now open for your questions.</div>
+            <div style="font-size:clamp(10px,0.9vw,13px);color:#c8ecec;line-height:1.45;">Ask us about our ingestion pipeline, chunking, hybrid BM25 + dense formula, safety gates, or FastAPI code!</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>AMDC Healthcare RAG Chatbot · Assumption Medical Diagnostic Center Inc.</span><span class="pg">12 / 12</span></div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">← Prev</button>
+    <span id="counter">Slide 1 / 12</span>
+    <button id="nextBtn">Next →</button>
+    <button id="notesBtn">Toggle Notes (N)</button>
+    <button onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="notes-bar" id="notesBar"></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("counter");
+    const notesBar = document.getElementById("notesBar");
+    let current = 0;
+
+    function show(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      counter.textContent = `Slide ${current + 1} / ${slides.length}`;
+      notesBar.textContent = slides[current].getAttribute("data-notes") || "";
+    }
+    document.getElementById("prevBtn").onclick = () => show(current - 1);
+    document.getElementById("nextBtn").onclick = () => show(current + 1);
+    document.getElementById("notesBtn").onclick = () => notesBar.classList.toggle("open");
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") show(current + 1);
+      if (e.key === "ArrowLeft") show(current - 1);
+      if (e.key.toLowerCase() === "n") notesBar.classList.toggle("open");
+    });
+    show(0);
+  </script>
+</body>
+</html>

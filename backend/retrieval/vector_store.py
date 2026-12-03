@@ -148,17 +148,33 @@ def _normalize_words(text: str) -> str:
 
 def _compute_quality_penalty(text: str) -> float:
     penalty = 0.0
+    lower = text.casefold()
     if (
         len(re.findall(r"\b(?:19|20)\d{2}\b", text)) >= 3
-        or text.casefold().count("et al.") >= 2
+        or lower.count("et al.") >= 2
         or len(re.findall(r"\b\d{2,4}\.\s+[A-Z][a-z]+\s+[A-Z]", text)) >= 2
     ):
         penalty += 0.35
     if (
         len(re.findall(r"\b\d{1,2}\.\d{1,2}\s+[A-Z]", text)) >= 3
         or bool(re.search(r"\.{4,}", text))
+        or (
+            "contents" in lower
+            and ("foreword" in lower or "acknowledgements" in lower or "abbreviations" in lower)
+        )
     ):
         penalty += 0.30
+    if any(
+        marker in lower
+        for marker in (
+            "appendix 1",
+            "further reading and resources",
+            "research needs and limitations",
+        )
+    ):
+        penalty += 0.25
+    if re.search(r"[a-zA-Z]&[a-zA-Z]|h1p://", text):
+        penalty += 0.35
     if len(text.strip()) < 120:
         penalty += 0.15
     return penalty

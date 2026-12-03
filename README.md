@@ -53,7 +53,7 @@ AMDC-Chatbot/
 │   └── app.js                                    # Chat state, local history, progressive reveal & Read Aloud
 ├── data/
 │   └── who/
-│       ├── pdfs/                                 # 24 approved WHO PDFs + manifest.json
+│       ├── pdfs/                                 # 66 approved WHO PDFs + manifest.json
 │       └── topics/                               # WHO health-topics inventory (who-health-topics.txt)
 ├── docs/
 │   ├── knowledge-base-governance.md              # Document approval & provenance rules
@@ -113,7 +113,7 @@ AMDC-Chatbot/
    ```powershell
    .venv\Scripts\python.exe scripts\build_who_index_incremental.py
    ```
-   This extracts all 24 approved PDFs in `data/who/pdfs/` (~15,547 chunks) and persists embeddings into `vector_db/`. On a CPU-only laptop this typically takes a few minutes on the first run.
+   This extracts all 66 approved PDFs in `data/who/pdfs/` (31,172 chunks) and persists embeddings into `vector_db/`. On a CPU-only laptop this typically takes a few minutes on the first run.
 
 6. **Run the automated test suite:**
    ```powershell
@@ -196,7 +196,7 @@ By default, `.env.example` sets `AMDC_GENERATION_MODE=auto`.
 | `AMDC_OLLAMA_BASE_URL` | `http://localhost:11434` | Local Ollama server URL |
 | `AMDC_VECTOR_DB_PATH` | `./vector_db` | Path to local ChromaDB persistence directory |
 | `AMDC_TOP_K` | `4` | Base number of retrieved passages |
-| `AMDC_RELEVANCE_THRESHOLD` | `0.38` | Maximum cosine distance allowed before abstaining |
+| `AMDC_RELEVANCE_THRESHOLD` | `0.45` | Maximum cosine distance allowed before abstaining |
 | `AMDC_GENERATION_MODE` | `auto` | `auto` (Ollama with extractive fallback), `ollama`, or `extractive` |
 
 ---

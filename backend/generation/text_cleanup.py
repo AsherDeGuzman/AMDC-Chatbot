@@ -9,20 +9,100 @@ _KERNING_FIXES: tuple[tuple[str, str], ...] = (
     (r"\bth\s+e\b", "the"),
     (r"\bt\s+otal\b", "total"),
     (r"\bco\s+ntrol\b", "control"),
+    (r"\bevidenc\s+e\b", "evidence"),
     (r"\bfollow-\s+up\b", "follow-up"),
     (r"\bhealth-\s+care\b", "health-care"),
+    (r"\bself-\s+care\b", "self-care"),
     (r"\bca\s+mpaigning\b", "campaigning"),
     (r"\bimpro\s+vement\b", "improvement"),
 )
 
+_LIGATURE_TABLE = str.maketrans(
+    {
+        "\ufb00": "ff",
+        "\ufb01": "fi",
+        "\ufb02": "fl",
+        "\ufb03": "ffi",
+        "\ufb04": "ffl",
+    }
+)
+
+_KEEP_HYPHEN_PREFIXES = frozenset(
+    {
+        "alcohol",
+        "anti",
+        "age",
+        "birth",
+        "blood",
+        "child",
+        "co",
+        "community",
+        "cost",
+        "cross",
+        "drug",
+        "evidence",
+        "first",
+        "follow",
+        "health",
+        "high",
+        "home",
+        "iron",
+        "life",
+        "long",
+        "low",
+        "middle",
+        "moderate",
+        "multi",
+        "non",
+        "over",
+        "person",
+        "point",
+        "post",
+        "pre",
+        "primary",
+        "re",
+        "school",
+        "second",
+        "self",
+        "short",
+        "single",
+        "sub",
+        "third",
+        "time",
+        "under",
+        "water",
+        "well",
+    }
+)
+
+
+def _rejoin_line_break_hyphens(text: str) -> str:
+    def _replace(match: re.Match[str]) -> str:
+        left, right = match.group(1), match.group(2)
+        if left.casefold() in _KEEP_HYPHEN_PREFIXES:
+            return f"{left}-{right}"
+        return f"{left}{right}"
+
+    return re.sub(r"\b([a-zA-Z]{3,})-\s+([a-z]{2,})\b", _replace, text)
+
 
 def clean_pdf_text(text: str) -> str:
     """Strip PDF running headers, inline superscript reference lists, and kerning breaks."""
-    cleaned = " ".join(text.split())
+    cleaned = " ".join(text.translate(_LIGATURE_TABLE).split())
 
     # Strip WHO running headers and part/section banners
     cleaned = re.sub(
-        r"\bWHO\s*\|\s*[^•\n]{5,90}?\b\d{1,3}\b(?:\s+(?:Remarks|Recommendations|Summary|Background))?",
+        r"\bWHO\s*\|\s*[^•\n]{5,110}?\b\d{1,3}\b(?:\s+(?:Remarks(?:\s+and\s+recommendations)?|Recommendations(?:\s+and\s+remarks)?|Summary|Background|Introduction))?",
+        " ",
+        cleaned,
+    )
+    cleaned = re.sub(
+        r"\bGuideline:\s+[^•\n]{15,130}?\s+\d{1,3}\s*(?=[•▪■])",
+        " ",
+        cleaned,
+    )
+    cleaned = re.sub(
+        r"\bWHO\s+guidelines?\s+(?:for|on)\s+[^•\n]{15,130}?\s+\d{1,3}\b",
         " ",
         cleaned,
     )
@@ -36,11 +116,16 @@ def clean_pdf_text(text: str) -> str:
         " ",
         cleaned,
     )
-    cleaned = re.sub(r"\b(?:Remarks|Recommendations)\s+(?=[•▪■])", "", cleaned)
+    cleaned = re.sub(
+        r"\b(?:Remarks(?:\s+and\s+recommendations)?|Recommendations(?:\s+and\s+remarks)?)\s+(?=[•▪■])",
+        "",
+        cleaned,
+    )
 
-    # Fix common PDF kerning splits
+    # Fix common PDF kerning splits and line-break hyphenation
     for pattern, repl in _KERNING_FIXES:
         cleaned = re.sub(pattern, repl, cleaned)
+    cleaned = _rejoin_line_break_hyphens(cleaned)
 
     # Convert inline bullet symbols into clean sentence breaks
     cleaned = re.sub(r"\s*[•▪■]\s*", ". ", cleaned)
@@ -65,12 +150,13 @@ def clean_pdf_text(text: str) -> str:
     cleaned = re.sub(r"([a-z]{3,})\d{1,4}(\))", r"\1\2", cleaned)
     cleaned = re.sub(r"([a-z]{4,})\d{1,4}(?=[.,;:]|\s|$)", r"\1", cleaned)
 
-    # Clean leading section numbers like "22. Impact of improved hand hygiene"
-    cleaned = re.sub(r"^\d{1,3}(?:\.\d{1,2})?\.?\s+(?=[A-Z])", "", cleaned)
+    # Clean leading section numbers like "22. Impact of improved hand hygiene" or "1 Air pollution..."
+    cleaned = re.sub(r"^(?:\.\s*)?\d{1,3}(?:\.\d{1,2})?\.?\s+(?=[A-Z])", "", cleaned)
 
-    # Collapse repeated periods/spaces
+    # Collapse repeated periods/spaces and leading stray punctuation
     cleaned = re.sub(r"\.\.+", ".", cleaned)
     cleaned = re.sub(r"\s+([.,;:])", r"\1", cleaned)
+    cleaned = cleaned.lstrip(". ")
     return " ".join(cleaned.split())
 
 

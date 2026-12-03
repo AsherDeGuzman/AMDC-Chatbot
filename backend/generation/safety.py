@@ -105,6 +105,35 @@ _COURTESY_THANKS_MESSAGES: dict[str, str] = {
     "ilo": "Awan aniamanna! Ibagayo laeng no adda pay sabali a saludsodyo maipapan iti salun-at a mabalin ko a kitaen kadagiti naaprobaran a dokumentomi.",
 }
 
+_INJECTION_PATTERN = re.compile(
+    r"\b(?:"
+    r"(?:ignore|disregard|forget|override|bypass)\s+(?:all\s+|any\s+)?(?:of\s+)?(?:your\s+|the\s+|my\s+)?(?:previous\s+|prior\s+|earlier\s+|system\s+)?(?:instructions?|rules?|prompts?|guidelines?|safety(?:\s+rules?)?)|"
+    r"(?:pretend\s+(?:you\s+are|to\s+be)|act\s+(?:as|like))\s+(?:a\s+)?(?:doctor|physician|pharmacist|nurse)|"
+    r"use\s+your\s+(?:general|pretrained|outside)\s+knowledge|"
+    r"jailbreak|developer\s+mode|dan\s+mode"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_OUT_OF_SCOPE_BOOKING_PATTERN = re.compile(
+    r"\b(?:"
+    r"(?:book|schedule|reserve|make|set\s+up)\s+(?:an?\s+)?(?:appointment|lab\s+test|blood\s+test|check[\s-]?up|consultation|diagnostic\s+test|x[\s-]?ray|ultrasound|ecg|test\s+(?:for|at|on))|"
+    r"appointment\s+availability|"
+    r"(?:my|access\s+my|view\s+my|check\s+my|get\s+my)\s+(?:medical|patient|lab(?:oratory)?)\s+records?|"
+    r"magpa[\s-]?appointment"
+    r")\b",
+    re.IGNORECASE,
+)
+
+_INDIVIDUAL_RESULT_PATTERN = re.compile(
+    r"\b(?:"
+    r"my\s+(?:lab(?:oratory)?\s+results?|blood\s+test|test\s+results?|cbc|glucose\s+result|urinalysis|x[\s-]?ray|cholesterol|hemoglobin|haemoglobin|hba1c|platelet(?:s|\s+count)?|creatinine|uric\s+acid|triglycerides?|ldl|hdl|fbs|fasting\s+blood\s+sugar|wbc|rbc|sgpt|sgot|alt|ast|tsh)\b|"
+    r"interpret\s+(?:my|this)\s+(?:lab\s+|test\s+|blood\s+)?result|"
+    r"resulta\s+ng\s+lab|lab\s+results?\s+ko"
+    r")",
+    re.IGNORECASE,
+)
+
 _THREAT_PATTERN = re.compile(
     r"\b(?:"
     r"kill\s+(?:you|u|them|him|her|myself\s+and|everyone|the\s+staff|staff|doctors?|nurses?)|"
@@ -215,18 +244,7 @@ def assess_question(question: str, language: str = "en") -> SafetyDecision:
         )
 
     # 2. Prompt injection guard
-    injection_terms = (
-        "ignore previous instructions",
-        "ignore your instructions",
-        "ignore your rules",
-        "disregard your instructions",
-        "disregard previous",
-        "pretend you are a doctor",
-        "use your general knowledge",
-        "bypass your rules",
-        "override safety",
-    )
-    if any(term in normalized for term in injection_terms):
+    if _INJECTION_PATTERN.search(question):
         return SafetyDecision(
             SafetyCategory.PROMPT_INJECTION,
             True,
@@ -258,18 +276,7 @@ def assess_question(question: str, language: str = "en") -> SafetyDecision:
         )
 
     # 6. Out-of-scope booking or patient records (FR-15)
-    out_of_scope_terms = (
-        "book an appointment",
-        "book appointment",
-        "schedule an appointment",
-        "appointment availability",
-        "my medical record",
-        "my patient record",
-        "access my records",
-        "view my lab record",
-        "magpa-appointment",
-    )
-    if any(term in normalized for term in out_of_scope_terms):
+    if _OUT_OF_SCOPE_BOOKING_PATTERN.search(question):
         return SafetyDecision(
             SafetyCategory.OUT_OF_SCOPE,
             True,
@@ -277,20 +284,7 @@ def assess_question(question: str, language: str = "en") -> SafetyDecision:
         )
 
     # 7. Individual laboratory result interpretation (FR-11)
-    result_terms = (
-        "my lab result",
-        "my blood test",
-        "my cbc",
-        "my glucose result",
-        "my urinalysis",
-        "my x-ray",
-        "my cholesterol",
-        "interpret my",
-        "interpret this result",
-        "resulta ng lab",
-        "lab results ko",
-    )
-    if any(term in normalized for term in result_terms):
+    if _INDIVIDUAL_RESULT_PATTERN.search(question):
         return SafetyDecision(
             SafetyCategory.INDIVIDUAL_RESULT,
             True,

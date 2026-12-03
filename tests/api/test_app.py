@@ -72,15 +72,26 @@ def test_website_and_sources_endpoints() -> None:
     home = client.get("/")
     assert home.status_code == 200
     assert "AMDC" in home.text
+    assert "/static/assets/amdc-logo.png" in home.text
+    assert "/static/assets/amdc-bot-avatar.png" in home.text
+
+    logo = client.get("/static/assets/amdc-logo.png")
+    assert logo.status_code == 200
+    assert logo.headers["content-type"].startswith("image/png")
+
+    avatar = client.get("/static/assets/amdc-bot-avatar.png")
+    assert avatar.status_code == 200
+    assert avatar.headers["content-type"].startswith("image/png")
 
     status = client.get("/api/status")
     assert status.status_code == 200
-    assert status.json()["approved_sources"] == 66
+    assert status.json()["approved_sources"] == 67
     assert status.json()["languages"] == ["en", "fil", "ilo"]
 
     sources = client.get("/api/sources")
     assert sources.status_code == 200
-    assert sources.json()["count"] == 66
+    assert sources.json()["count"] == 67
+    assert any(src["source_id"] == "amdc-official-website-information-pdf" for src in sources.json()["sources"])
 
 
 def test_emergency_question_escalates_before_retrieval() -> None:
@@ -133,3 +144,69 @@ def test_profanity_and_courtesy_api_responses() -> None:
     assert greeting["escalated"] is False
     assert greeting["abstained"] is False
     assert greeting["generation_mode"] == "courtesy"
+
+
+def test_citations_and_sources_expose_pdf_filename_and_inline_pdf_route() -> None:
+    @dataclass
+    class ManifestBackedGenerator:
+        def generate(self, question: str, chunks: tuple) -> GeneratedAnswer:
+            return GeneratedAnswer(
+                text="WHO recommends reducing free sugars [S1].",
+                citations=(
+                    SourceCitation(
+                        marker="S1",
+                        title="Guideline: sugars intake for adults and children",
+                        page_or_section="Page 4",
+                        source_uri="https://iris.who.int/handle/10665/149782",
+                        source_id="who-sugars-intake-2015-pdf",
+                    ),
+                    SourceCitation(
+                        marker="S2",
+                        title="Assumption Medical Diagnostic Center, Inc. (AMDC) Official Website Information",
+                        page_or_section="Page 1",
+                        source_uri="https://amdc.com.ph",
+                        source_id="amdc-official-website-information-pdf",
+                    ),
+                ),
+            )
+
+    client = TestClient(
+        create_app(
+            ChatService(
+                FakeEmbedder(),
+                FakeStore((_approved_chunk(distance=0.15),)),
+                ManifestBackedGenerator(),
+            )
+        )
+    )
+
+    chat_res = client.post(
+        "/chat",
+        json={"question": "What is the sugar guideline?", "language": "en"},
+    )
+    assert chat_res.status_code == 200
+    citations = chat_res.json()["citations"]
+    assert len(citations) == 2
+
+    assert citations[0]["filename"] == "who-sugars-intake-adults-children.pdf"
+    assert citations[0]["pdf_url"] == "/api/pdfs/who-sugars-intake-adults-children.pdf"
+    assert citations[1]["filename"] == "amdc-official-website-information.pdf"
+    assert citations[1]["pdf_url"] == "/api/pdfs/amdc-official-website-information.pdf"
+
+    for cit in citations:
+        pdf_res = client.get(cit["pdf_url"])
+        assert pdf_res.status_code == 200
+        assert pdf_res.headers["content-type"] == "application/pdf"
+        assert pdf_res.headers["content-disposition"].startswith("inline;")
+        assert pdf_res.content.startswith(b"%PDF-")
+
+    sources_res = client.get("/api/sources")
+    assert sources_res.status_code == 200
+    sources_list = sources_res.json()["sources"]
+    assert all(src["filename"].endswith(".pdf") for src in sources_list)
+    assert all(src["pdf_url"] == f"/api/pdfs/{src['filename']}" for src in sources_list)
+
+    # Disallow missing files, non-PDF files, and path traversal
+    assert client.get("/api/pdfs/does-not-exist.pdf").status_code == 404
+    assert client.get("/api/pdfs/manifest.json").status_code == 404
+    assert client.get("/api/pdfs/..%2Fmanifest.json").status_code == 404

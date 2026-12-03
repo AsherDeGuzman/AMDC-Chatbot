@@ -10,6 +10,7 @@ from typing import Protocol
 
 import httpx
 
+from backend.retrieval.query_normalization import normalize_retrieval_query
 from backend.retrieval.vector_store import RetrievedChunk
 
 from .ollama_client import (
@@ -18,7 +19,7 @@ from .ollama_client import (
     OllamaGenerator,
     build_citations,
 )
-from .text_cleanup import clean_pdf_text
+from .text_cleanup import clean_excerpt, clean_pdf_text
 
 _STOPWORDS = frozenset(
     {
@@ -103,6 +104,16 @@ _GENERIC_FILLER_PATTERNS: tuple[str, ...] = (
     "described within the context",
     "varying definitions",
     "increasing interest in the subject",
+    "further reading and resources",
+    "research needs and limitations",
+    "identified the following questions as priorities",
+    "this section provides further reading",
+)
+
+_GARBLED_ENCODING_PATTERN = re.compile(r"[a-zA-Z]&[a-zA-Z]|h1p://|A1ermath")
+_BOILERPLATE_HEADING_PATTERN = re.compile(
+    r"\b(?:APPENDIX\s+\d|ACKNOWLEDGEMENTS?|FOREWORD|TABLE\s+OF\s+CONTENTS|FURTHER\s+READING\s+AND\s+RESOURCES)\b",
+    re.IGNORECASE,
 )
 
 _TRANSLATION_NOTICES: dict[str, str] = {
@@ -155,9 +166,13 @@ def _is_usable_sentence(sentence: str) -> bool:
         return False
     if re.match(r"^[a-zA-Z]{1,2}\s+(?:and|or|of|the|in|to|for|with|by)\b", sentence):
         return False
-    if not re.search(r"[.!?](?:\d{1,4}(?:,\d{1,4})*)?$", sentence):
+    if not re.search(r"[.!]$", sentence):
         return False
     if sentence.startswith("WHO|") or "WHO |" in sentence:
+        return False
+    if _GARBLED_ENCODING_PATTERN.search(sentence):
+        return False
+    if _BOILERPLATE_HEADING_PATTERN.search(sentence):
         return False
     if _looks_like_bibliography_or_toc(sentence):
         return False
@@ -170,29 +185,33 @@ def _is_usable_sentence(sentence: str) -> bool:
 
 
 def _split_complete_sentences(raw_chunk_text: str) -> list[str]:
-    """Split chunk text into verbatim complete PDF sentences, discarding boundary cutoffs."""
-    raw_stripped = raw_chunk_text.lstrip()
+    """Split chunk text into clean complete PDF sentences, discarding boundary cutoffs."""
+    raw_stripped = raw_chunk_text.strip()
+    if not raw_stripped:
+        return []
     starts_mid_fragment = bool(
-        raw_stripped
-        and (
-            raw_stripped[0].islower()
-            or re.match(r"^[a-zA-Z]{1,2}\s+[a-z]", raw_stripped)
-        )
+        raw_stripped[0].islower()
+        or re.match(r"^[a-zA-Z]{1,2}\s+[a-z]", raw_stripped)
     )
-    normalized = " ".join(raw_chunk_text.split())
+    ends_mid_fragment = not bool(
+        re.search(r"[.!?](?:\d{1,4}(?:\s*,\s*\d{1,4})*)?$", raw_stripped)
+    )
+    normalized = clean_pdf_text(raw_chunk_text)
     if not normalized:
         return []
 
     parts = re.split(
-        r"(?<=[.!?])(?:\d{1,4}(?:\s*,\s*\d{1,4})*)?\s+(?=[A-Z0-9(\[“\"])",
+        r"(?<=[.!?])\s+(?=[A-Z0-9(\[“\"])",
         normalized,
     )
     if starts_mid_fragment and len(parts) > 1:
         parts = parts[1:]
+    if ends_mid_fragment and len(parts) > 1:
+        parts = parts[:-1]
 
     results: list[str] = []
     for part in parts:
-        sent = part.strip()
+        sent = re.sub(r"^\d{1,3}(?:\.\d{1,2})?\.?\s+(?=[A-Z])", "", part.strip())
         if len(sent) > 480:
             continue
         if _is_usable_sentence(sent):
@@ -228,13 +247,14 @@ class ExtractiveGroundedGenerator:
         if not chunks:
             raise ValueError("At least one retrieved chunk is required")
 
-        q_tokens_ordered = _tokenize(question)
+        normalized_question = normalize_retrieval_query(question) or question
+        q_tokens_ordered = _tokenize(normalized_question)
         q_token_set = set(q_tokens_ordered)
         q_bigrams = {
             f"{q_tokens_ordered[i]} {q_tokens_ordered[i + 1]}"
             for i in range(len(q_tokens_ordered) - 1)
         }
-        norm_q_phrase = " ".join(re.findall(r"[a-z0-9]+", question.casefold()))
+        norm_q_phrase = " ".join(re.findall(r"[a-z0-9]+", normalized_question.casefold()))
 
         raw_candidates: list[tuple[int, int, str, str, set[str]]] = []
         df: Counter[str] = Counter()
@@ -252,10 +272,14 @@ class ExtractiveGroundedGenerator:
             used_chunks = chunks[:2]
             fallback_lines = []
             for idx, chunk in enumerate(used_chunks, start=1):
-                verbatim = " ".join(chunk.text.split())
-                if verbatim:
-                    fallback_lines.append(f"• {verbatim} [S{idx}]")
-            body = "\n".join(fallback_lines) if fallback_lines else " ".join(chunks[0].text.split())
+                cleaned = clean_excerpt(chunk.text)
+                if cleaned and not _GARBLED_ENCODING_PATTERN.search(cleaned):
+                    fallback_lines.append(f"• {cleaned} [S{idx}]")
+            if not fallback_lines:
+                cleaned_first = clean_excerpt(chunks[0].text) or " ".join(chunks[0].text.split())
+                fallback_lines.append(f"• {cleaned_first} [S1]")
+                used_chunks = chunks[:1]
+            body = "\n".join(fallback_lines)
             return self._finalize(body, used_chunks, language, mode="extractive")
 
         n_sent = len(raw_candidates)

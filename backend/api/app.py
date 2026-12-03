@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Protocol
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
@@ -26,17 +27,25 @@ from backend.generation.safety import (
     get_abstention_message,
     get_escalation_note,
 )
+from backend.ingestion.metadata import SourceType
 from backend.retrieval.embeddings import SentenceTransformerEmbedder
 from backend.retrieval.query_normalization import (
+    extract_amdc_terms,
     extract_content_terms_query,
     is_logistics_or_clinic_query,
+    is_unpublished_operational_query,
     normalize_retrieval_query,
 )
 from backend.retrieval.vector_store import ChromaVectorStore, RetrievedChunk
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = REPOSITORY_ROOT / "frontend"
+DEFAULT_AMDC_MANIFEST_PATH = REPOSITORY_ROOT / "data" / "amdc" / "pdfs" / "manifest.json"
 DEFAULT_MANIFEST_PATH = REPOSITORY_ROOT / "data" / "who" / "pdfs" / "manifest.json"
+DEFAULT_MANIFEST_PATHS: tuple[Path, ...] = (
+    DEFAULT_AMDC_MANIFEST_PATH,
+    DEFAULT_MANIFEST_PATH,
+)
 
 
 class QueryEmbedder(Protocol):
@@ -66,6 +75,9 @@ class CitationResponse(BaseModel):
     published_date: str = ""
     publisher: str = ""
     distance: float = 0.0
+    source_id: str = ""
+    filename: str = ""
+    pdf_url: str = ""
 
 
 class ChatResponse(BaseModel):
@@ -99,35 +111,82 @@ class _SlidingWindowRateLimiter:
         return True
 
 
-def _load_approved_sources(manifest_path: Path = DEFAULT_MANIFEST_PATH) -> list[dict[str, str]]:
-    if not manifest_path.is_file():
-        return []
-    try:
-        entries = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return []
-    if not isinstance(entries, list):
-        return []
+@dataclass(frozen=True)
+class _ApprovedPdfCatalog:
+    sources: list[dict[str, str]]
+    by_source_id: dict[str, tuple[str, Path]]
+    by_filename: dict[str, Path]
 
+
+def _resolve_approved_pdf_path(corpus_dir: Path, raw_filename: str) -> tuple[str, Path] | None:
+    filename = raw_filename.strip()
+    if not filename or Path(filename).name != filename or not filename.lower().endswith(".pdf"):
+        return None
+    corpus_root = corpus_dir.resolve()
+    candidate = (corpus_root / filename).resolve()
+    if not candidate.is_relative_to(corpus_root) or not candidate.is_file():
+        return None
+    return filename, candidate
+
+
+def _load_approved_pdf_catalog(
+    manifest_paths: Path | tuple[Path, ...] = DEFAULT_MANIFEST_PATHS,
+) -> _ApprovedPdfCatalog:
+    paths = (manifest_paths,) if isinstance(manifest_paths, Path) else manifest_paths
     approved: list[dict[str, str]] = []
-    for entry in entries:
-        if not isinstance(entry, dict) or entry.get("approval_status") != "approved":
+    by_source_id: dict[str, tuple[str, Path]] = {}
+    by_filename: dict[str, Path] = {}
+
+    for manifest_path in paths:
+        if not manifest_path.is_file():
             continue
-        approved.append(
-            {
-                "source_id": str(entry.get("source_id", "")),
-                "title": str(entry.get("title", "")),
-                "publisher_or_owner": str(entry.get("publisher_or_owner", "")),
-                "topic": str(entry.get("topic", "")),
-                "version": str(entry.get("version", "")),
-                "published_date": str(entry.get("published_date") or ""),
-                "reviewed_date": str(entry.get("reviewed_date") or ""),
-                "approval_status": str(entry.get("approval_status", "")),
-                "language": str(entry.get("language", "en")),
-                "source_uri": str(entry.get("source_uri", "")),
-            }
-        )
-    return approved
+        try:
+            entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(entries, list):
+            continue
+
+        for entry in entries:
+            if not isinstance(entry, dict) or entry.get("approval_status") != "approved":
+                continue
+            source_id = str(entry.get("source_id", ""))
+            raw_filename = str(entry.get("filename", "")).strip()
+            resolved = _resolve_approved_pdf_path(manifest_path.parent, raw_filename)
+            filename = resolved[0] if resolved is not None else raw_filename
+            pdf_url = f"/api/pdfs/{quote(filename)}" if resolved is not None else ""
+            if resolved is not None:
+                if source_id:
+                    by_source_id[source_id] = resolved
+                by_filename[filename] = resolved[1]
+
+            approved.append(
+                {
+                    "source_id": source_id,
+                    "filename": filename,
+                    "pdf_url": pdf_url,
+                    "title": str(entry.get("title", "")),
+                    "publisher_or_owner": str(entry.get("publisher_or_owner", "")),
+                    "topic": str(entry.get("topic", "")),
+                    "version": str(entry.get("version", "")),
+                    "published_date": str(entry.get("published_date") or ""),
+                    "reviewed_date": str(entry.get("reviewed_date") or ""),
+                    "approval_status": str(entry.get("approval_status", "")),
+                    "language": str(entry.get("language", "en")),
+                    "source_uri": str(entry.get("source_uri", "")),
+                }
+            )
+    return _ApprovedPdfCatalog(
+        sources=approved,
+        by_source_id=by_source_id,
+        by_filename=by_filename,
+    )
+
+
+def _load_approved_sources(
+    manifest_paths: Path | tuple[Path, ...] = DEFAULT_MANIFEST_PATHS,
+) -> list[dict[str, str]]:
+    return _load_approved_pdf_catalog(manifest_paths).sources
 
 
 @dataclass
@@ -138,6 +197,7 @@ class ChatService:
     top_k: int = 4
     relevance_threshold: float = 0.45
     max_cache_entries: int = 128
+    manifest_paths: Path | tuple[Path, ...] = DEFAULT_MANIFEST_PATHS
     _response_cache: OrderedDict[tuple[str, str], ChatResponse] = field(
         default_factory=OrderedDict,
         init=False,
@@ -204,18 +264,54 @@ class ChatService:
             return self.store.search(emb, top_k=self.top_k)
 
         is_logistics = is_logistics_or_clinic_query(question)
-        effective_threshold = (
+        is_unpublished = is_unpublished_operational_query(question)
+        who_threshold = (
             min(self.relevance_threshold, 0.35)
             if is_logistics
+            else self.relevance_threshold
+        )
+        amdc_threshold = (
+            min(self.relevance_threshold, 0.35)
+            if is_unpublished
             else self.relevance_threshold
         )
 
         def _filter_relevant(
             candidates: tuple[RetrievedChunk, ...], query_for_terms: str
         ) -> tuple[RetrievedChunk, ...]:
-            direct = tuple(c for c in candidates if c.distance <= effective_threshold)
-            if direct or is_logistics:
-                return direct
+            amdc_terms = extract_amdc_terms(query_for_terms) if not is_unpublished else []
+            specific_amdc_terms = [t for t in amdc_terms if t != "amdc"]
+            amdc_rescue_ceiling = min(self.relevance_threshold + 0.21, 0.66)
+
+            def _amdc_lexical_match(chunk: RetrievedChunk) -> bool:
+                if (
+                    is_unpublished
+                    or chunk.metadata.source_type is not SourceType.AMDC
+                    or not specific_amdc_terms
+                    or chunk.distance > amdc_rescue_ceiling
+                ):
+                    return False
+                text_lower = chunk.text.casefold()
+                hits = sum(1 for term in specific_amdc_terms if term in text_lower)
+                required = (
+                    len(specific_amdc_terms)
+                    if len(specific_amdc_terms) <= 2
+                    else max(2, (len(specific_amdc_terms) + 1) // 2)
+                )
+                return hits >= required
+
+            selected: list[RetrievedChunk] = []
+            for chunk in candidates:
+                thresh = (
+                    amdc_threshold
+                    if chunk.metadata.source_type is SourceType.AMDC
+                    else who_threshold
+                )
+                if chunk.distance <= thresh or _amdc_lexical_match(chunk):
+                    selected.append(chunk)
+            if selected or is_unpublished or is_logistics:
+                return tuple(selected)
+
             # Lexical-backed rescue for short/symptom/acronym WHO queries whose
             # dense cosine distance is moderately high (up to +0.11 above threshold)
             # despite verbatim clinical term overlap in the retrieved chunk/title.
@@ -226,7 +322,7 @@ class ChatService:
             ]
             if not query_terms:
                 return ()
-            rescue_ceiling = min(effective_threshold + 0.11, 0.56)
+            rescue_ceiling = min(who_threshold + 0.11, 0.56)
             rescued: list[RetrievedChunk] = []
             for chunk in candidates:
                 if chunk.distance > rescue_ceiling:
@@ -267,7 +363,28 @@ class ChatService:
         generated = self._generate_with_context(
             question, relevant_chunks, language, query_embedding
         )
-        citations = [CitationResponse(**citation.__dict__) for citation in generated.citations]
+        pdf_catalog = _load_approved_pdf_catalog(self.manifest_paths)
+        citations: list[CitationResponse] = []
+        for citation in generated.citations:
+            data = dict(citation.__dict__)
+            source_id = str(data.get("source_id", "") or "")
+            filename = str(data.get("filename", "") or "")
+            pdf_url = str(data.get("pdf_url", "") or "")
+
+            resolved = pdf_catalog.by_source_id.get(source_id) if source_id else None
+            if resolved is not None:
+                resolved_filename, _ = resolved
+                if not filename:
+                    filename = resolved_filename
+                if not pdf_url:
+                    pdf_url = f"/api/pdfs/{quote(resolved_filename)}"
+            elif filename and not pdf_url and filename in pdf_catalog.by_filename:
+                pdf_url = f"/api/pdfs/{quote(filename)}"
+
+            data["source_id"] = source_id
+            data["filename"] = filename
+            data["pdf_url"] = pdf_url
+            citations.append(CitationResponse(**data))
         response = ChatResponse(
             answer=generated.text,
             citations=citations,
@@ -292,7 +409,7 @@ class ChatService:
 def create_app(
     service: ChatService | None = None,
     *,
-    manifest_path: Path = DEFAULT_MANIFEST_PATH,
+    manifest_path: Path | tuple[Path, ...] = DEFAULT_MANIFEST_PATHS,
     frontend_dir: Path = FRONTEND_DIR,
 ) -> FastAPI:
     """Create the API and serve the AMDC healthcare chat website."""
@@ -312,6 +429,7 @@ def create_app(
             generator=generator,
             top_k=settings.top_k,
             relevance_threshold=settings.relevance_threshold,
+            manifest_paths=manifest_path,
         )
 
     @asynccontextmanager
@@ -367,6 +485,21 @@ def create_app(
     def list_sources() -> dict[str, object]:
         sources = _load_approved_sources(manifest_path)
         return {"count": len(sources), "sources": sources}
+
+    @app.get("/api/pdfs/{filename}")
+    def serve_approved_pdf(filename: str):
+        if Path(filename).name != filename or not filename.lower().endswith(".pdf"):
+            raise HTTPException(status_code=404, detail="Approved PDF not found")
+        catalog = _load_approved_pdf_catalog(manifest_path)
+        pdf_path = catalog.by_filename.get(filename)
+        if pdf_path is None or not pdf_path.is_file():
+            raise HTTPException(status_code=404, detail="Approved PDF not found")
+        return FileResponse(
+            path=pdf_path,
+            media_type="application/pdf",
+            filename=filename,
+            content_disposition_type="inline",
+        )
 
     @app.post("/chat", response_model=ChatResponse)
     def chat(request_body: ChatRequest, request: Request) -> ChatResponse:

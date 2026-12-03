@@ -41,6 +41,8 @@
       listen: "Listen",
       stopListen: "Stop",
       openSource: "Open official PDF",
+      viewExcerpt: "View excerpt",
+      hideExcerpt: "Hide excerpt",
       ragHeading: "Sources",
       badges: {
         grounded: "Grounded",
@@ -51,9 +53,9 @@
         boundary: "Clinical boundary",
       },
       prompts: [
+        { label: "AMDC locations & hours", question: "Where is AMDC located and what are its office hours?", scope: false },
+        { label: "AMDC fasting tests", question: "What tests require fasting at AMDC?", scope: false },
         { label: "Daily sugar limits", question: "What are the WHO recommendations on daily sugar intake?", scope: false },
-        { label: "Weekly exercise", question: "How much physical activity do adults need each week?", scope: false },
-        { label: "Hand hygiene", question: "Impact of improved hand hygiene", scope: false },
         { label: "AMDC test prices", question: "What is the price of a CBC test at AMDC?", scope: true },
       ],
     },
@@ -92,6 +94,8 @@
       listen: "Pakinggan",
       stopListen: "Ihinto",
       openSource: "Buksan ang PDF",
+      viewExcerpt: "Tingnan ang sipi",
+      hideExcerpt: "Itago ang sipi",
       ragHeading: "Mga Sanggunian",
       badges: {
         grounded: "Nakabatay sa PDF",
@@ -102,9 +106,9 @@
         boundary: "Hangganang klinikal",
       },
       prompts: [
+        { label: "Lokasyon at oras ng AMDC", question: "Where is AMDC located and what are its office hours?", scope: false },
+        { label: "Mga test na may fasting", question: "What tests require fasting at AMDC?", scope: false },
         { label: "Limitasyon sa asukal", question: "What are the WHO recommendations on daily sugar intake?", scope: false },
-        { label: "Lingguhang ehersisyo", question: "How much physical activity do adults need each week?", scope: false },
-        { label: "Paghuhugas ng kamay", question: "Impact of improved hand hygiene", scope: false },
         { label: "Presyo ng CBC sa AMDC", question: "Magkano ang CBC test sa AMDC?", scope: true },
       ],
     },
@@ -143,6 +147,8 @@
       listen: "Denggen",
       stopListen: "Isardeng",
       openSource: "Lukatan ti PDF",
+      viewExcerpt: "Kitaen ti paset",
+      hideExcerpt: "Ilemmeng ti paset",
       ragHeading: "Dagiti Pagibasaran",
       badges: {
         grounded: "Naibatay iti PDF",
@@ -153,9 +159,9 @@
         boundary: "Pagannurotan iti kinatalged",
       },
       prompts: [
+        { label: "Lokasion ken oras ti AMDC", question: "Where is AMDC located and what are its office hours?", scope: false },
+        { label: "Eksamen a masapul ti fasting", question: "What tests require fasting at AMDC?", scope: false },
         { label: "Limitasion ti asukar", question: "What are the WHO recommendations on daily sugar intake?", scope: false },
-        { label: "Ehersisio iti makalawas", question: "How much physical activity do adults need each week?", scope: false },
-        { label: "Panagbuggo ti ima", question: "Impact of improved hand hygiene", scope: false },
         { label: "Presio ti CBC idiay AMDC", question: "Mano ti bayad ti CBC test idiay AMDC?", scope: true },
       ],
     },
@@ -309,75 +315,19 @@
   }
 
   function createBotAvatarSvg(size) {
-    const svgNS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("viewBox", "0 0 80 80");
-    svg.setAttribute("width", String(size));
-    svg.setAttribute("height", String(size));
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("aria-hidden", "true");
-    svg.classList.add("bot-avatar-sm");
-
-    const bg = document.createElementNS(svgNS, "rect");
-    bg.setAttribute("x", "6");
-    bg.setAttribute("y", "10");
-    bg.setAttribute("width", "68");
-    bg.setAttribute("height", "64");
-    bg.setAttribute("rx", "24");
-    bg.setAttribute("fill", "#0D7377");
-
-    const badge = document.createElementNS(svgNS, "circle");
-    badge.setAttribute("cx", "40");
-    badge.setAttribute("cy", "11");
-    badge.setAttribute("r", "9");
-    badge.setAttribute("fill", "#FFFFFF");
-    badge.setAttribute("stroke", "#D5ECEC");
-    badge.setAttribute("stroke-width", "2");
-
-    const crossV = document.createElementNS(svgNS, "rect");
-    crossV.setAttribute("x", "38.2");
-    crossV.setAttribute("y", "6.5");
-    crossV.setAttribute("width", "3.6");
-    crossV.setAttribute("height", "9");
-    crossV.setAttribute("rx", "1");
-    crossV.setAttribute("fill", "#0D7377");
-
-    const crossH = document.createElementNS(svgNS, "rect");
-    crossH.setAttribute("x", "35.5");
-    crossH.setAttribute("y", "9.2");
-    crossH.setAttribute("width", "9");
-    crossH.setAttribute("height", "3.6");
-    crossH.setAttribute("rx", "1");
-    crossH.setAttribute("fill", "#0D7377");
-
-    const visor = document.createElementNS(svgNS, "rect");
-    visor.setAttribute("x", "19");
-    visor.setAttribute("y", "27");
-    visor.setAttribute("width", "42");
-    visor.setAttribute("height", "30");
-    visor.setAttribute("rx", "14");
-    visor.setAttribute("fill", "#EAF6F6");
-
-    const eyeL = document.createElementNS(svgNS, "circle");
-    eyeL.setAttribute("cx", "32");
-    eyeL.setAttribute("cy", "40");
-    eyeL.setAttribute("r", "3.4");
-    eyeL.setAttribute("fill", "#0F2940");
-
-    const eyeR = document.createElementNS(svgNS, "circle");
-    eyeR.setAttribute("cx", "48");
-    eyeR.setAttribute("cy", "40");
-    eyeR.setAttribute("r", "3.4");
-    eyeR.setAttribute("fill", "#0F2940");
-
-    const smile = document.createElementNS(svgNS, "path");
-    smile.setAttribute("d", "M35.5 47.5C37.2 49.7 42.8 49.7 44.5 47.5");
-    smile.setAttribute("stroke", "#0D7377");
-    smile.setAttribute("stroke-width", "2.4");
-    smile.setAttribute("stroke-linecap", "round");
-
-    svg.append(bg, badge, crossV, crossH, visor, eyeL, eyeR, smile);
-    return svg;
+    const wrap = document.createElement("div");
+    wrap.className = "bot-avatar-sm";
+    wrap.setAttribute("aria-hidden", "true");
+    if (size && size !== 32) {
+      wrap.style.width = size + "px";
+      wrap.style.height = size + "px";
+    }
+    const img = document.createElement("img");
+    img.src = "/static/assets/amdc-bot-avatar.png";
+    img.alt = "";
+    img.decoding = "async";
+    wrap.appendChild(img);
+    return wrap;
   }
 
   function loadSessions() {
@@ -503,6 +453,43 @@
     return title.length > 34 ? title.slice(0, 34).trim() + "…" : title;
   }
 
+  function resolveCitationPdfMeta(cit) {
+    let filename = cit && cit.filename ? String(cit.filename).trim() : "";
+    let pdfUrl = cit && cit.pdf_url ? String(cit.pdf_url).trim() : "";
+    const sourceUri = cit && cit.source_uri ? String(cit.source_uri).trim() : "";
+
+    if ((!filename || !pdfUrl) && allSources.length > 0 && cit) {
+      const match = allSources.find(
+        (src) =>
+          (cit.source_id && src.source_id === cit.source_id) ||
+          (cit.title && src.title === cit.title) ||
+          (sourceUri && src.source_uri === sourceUri)
+      );
+      if (match) {
+        if (!filename && match.filename) filename = String(match.filename).trim();
+        if (!pdfUrl && match.pdf_url) pdfUrl = String(match.pdf_url).trim();
+      }
+    }
+    return { filename, pdfUrl, sourceUri };
+  }
+
+  function buildPdfHref(meta, pageOrSection) {
+    if (meta && meta.pdfUrl && /^\/api\/pdfs\/[^?#]+$/i.test(meta.pdfUrl)) {
+      let href = meta.pdfUrl;
+      if (pageOrSection) {
+        const pageMatch = String(pageOrSection).match(/\bpage\s+(\d+)\b/i);
+        if (pageMatch) {
+          href += "#page=" + pageMatch[1];
+        }
+      }
+      return href;
+    }
+    if (meta && meta.sourceUri && /^https?:\/\//i.test(meta.sourceUri)) {
+      return meta.sourceUri;
+    }
+    return "";
+  }
+
   function buildCitationsElement(citations) {
     const copy = getCopy();
     const section = document.createElement("section");
@@ -548,6 +535,23 @@
 
       card.appendChild(head);
 
+      const pdfMeta = resolveCitationPdfMeta(cit);
+      if (pdfMeta.filename) {
+        const fileRow = document.createElement("div");
+        fileRow.className = "rag-evidence-file";
+
+        const fileLabel = document.createElement("span");
+        fileLabel.className = "rag-evidence-file-label";
+        fileLabel.textContent = "PDF:";
+
+        const fileName = document.createElement("span");
+        fileName.className = "rag-evidence-filename";
+        fileName.textContent = pdfMeta.filename;
+
+        fileRow.append(fileLabel, fileName);
+        card.appendChild(fileRow);
+      }
+
       const foot = document.createElement("div");
       foot.className = "rag-evidence-foot";
       const metaParts = [];
@@ -559,17 +563,47 @@
         metaSpan.textContent = metaParts.join(" · ");
         foot.appendChild(metaSpan);
       }
-      if (cit.source_uri && /^https?:\/\//i.test(cit.source_uri)) {
+      const footActions = document.createElement("div");
+      footActions.className = "rag-evidence-actions";
+
+      let excerptEl = null;
+      if (cit.excerpt && cit.excerpt.trim()) {
+        excerptEl = document.createElement("blockquote");
+        excerptEl.className = "rag-evidence-excerpt hidden";
+        excerptEl.textContent = cit.excerpt.trim();
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "rag-excerpt-toggle";
+        toggleBtn.textContent = copy.viewExcerpt;
+        toggleBtn.setAttribute("aria-expanded", "false");
+        toggleBtn.addEventListener("click", () => {
+          const isHidden = excerptEl.classList.toggle("hidden");
+          toggleBtn.textContent = isHidden ? getCopy().viewExcerpt : getCopy().hideExcerpt;
+          toggleBtn.setAttribute("aria-expanded", String(!isHidden));
+        });
+        footActions.appendChild(toggleBtn);
+      }
+
+      const pdfHref = buildPdfHref(pdfMeta, cit.page_or_section);
+      if (pdfHref) {
         const link = document.createElement("a");
         link.className = "citation-link";
-        link.href = cit.source_uri;
+        link.href = pdfHref;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = copy.openSource;
-        foot.appendChild(link);
+        footActions.appendChild(link);
+      }
+
+      if (footActions.childNodes.length > 0) {
+        foot.appendChild(footActions);
       }
       if (foot.childNodes.length > 0) {
         card.appendChild(foot);
+      }
+      if (excerptEl) {
+        card.appendChild(excerptEl);
       }
       list.appendChild(card);
     });
@@ -995,13 +1029,15 @@
   }
 
   function renderSourcesList(filterText) {
+    const copy = getCopy();
     const query = (filterText || "").trim().toLowerCase();
     const filtered = allSources.filter((src) => {
       if (!query) return true;
       return (
         src.title.toLowerCase().includes(query) ||
         src.topic.toLowerCase().includes(query) ||
-        src.publisher_or_owner.toLowerCase().includes(query)
+        src.publisher_or_owner.toLowerCase().includes(query) ||
+        (src.filename && src.filename.toLowerCase().includes(query))
       );
     });
 
@@ -1028,6 +1064,19 @@
       top.append(title, tag);
       card.appendChild(top);
 
+      if (src.filename) {
+        const fileRow = document.createElement("div");
+        fileRow.className = "rag-evidence-file source-card-file";
+        const fileLabel = document.createElement("span");
+        fileLabel.className = "rag-evidence-file-label";
+        fileLabel.textContent = "PDF:";
+        const fileName = document.createElement("span");
+        fileName.className = "rag-evidence-filename";
+        fileName.textContent = src.filename;
+        fileRow.append(fileLabel, fileName);
+        card.appendChild(fileRow);
+      }
+
       const meta = document.createElement("div");
       meta.className = "source-card-meta";
       const topic = document.createElement("span");
@@ -1039,13 +1088,21 @@
         d.textContent = src.published_date.slice(0, 4);
         meta.appendChild(d);
       }
-      if (src.source_uri && /^https?:\/\//i.test(src.source_uri)) {
+      const pdfHref = buildPdfHref(
+        {
+          filename: src.filename || "",
+          pdfUrl: src.pdf_url || "",
+          sourceUri: src.source_uri || "",
+        },
+        ""
+      );
+      if (pdfHref) {
         const link = document.createElement("a");
         link.className = "citation-link";
-        link.href = src.source_uri;
+        link.href = pdfHref;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = "Official source";
+        link.textContent = copy.openSource;
         meta.appendChild(link);
       }
       card.appendChild(meta);
@@ -1053,18 +1110,22 @@
     });
   }
 
+  async function ensureSourcesLoaded() {
+    if (allSources.length > 0) return;
+    try {
+      const res = await fetch("/api/sources");
+      if (!res.ok) return;
+      const data = await res.json();
+      allSources = Array.isArray(data.sources) ? data.sources : [];
+    } catch (_err) {
+      allSources = [];
+    }
+  }
+
   async function openSourcesDrawer() {
     sourcesDrawer.classList.remove("hidden");
     drawerBackdrop.classList.remove("hidden");
-    if (allSources.length === 0) {
-      try {
-        const res = await fetch("/api/sources");
-        const data = await res.json();
-        allSources = Array.isArray(data.sources) ? data.sources : [];
-      } catch (_err) {
-        allSources = [];
-      }
-    }
+    await ensureSourcesLoaded();
     renderSourcesList(sourceSearchInput.value);
     sourceSearchInput.focus();
   }
@@ -1222,4 +1283,5 @@
   }
   applySettings();
   loadStatus();
+  ensureSourcesLoaded();
 })();
