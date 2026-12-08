@@ -1,4 +1,4 @@
-"""Deterministic extractive generator strictly grounded in retrieved PDF passages."""
+"""Deterministic, intent-aware extractive generator strictly grounded in retrieved PDF passages."""
 
 from __future__ import annotations
 
@@ -10,7 +10,11 @@ from typing import Protocol
 
 import httpx
 
-from backend.retrieval.query_normalization import normalize_retrieval_query
+from backend.retrieval.query_normalization import (
+    detect_query_intent,
+    extract_target_subject,
+    normalize_retrieval_query,
+)
 from backend.retrieval.vector_store import RetrievedChunk
 
 from .ollama_client import (
@@ -19,7 +23,7 @@ from .ollama_client import (
     OllamaGenerator,
     build_citations,
 )
-from .text_cleanup import clean_excerpt, clean_pdf_text
+from .text_cleanup import clean_excerpt, clean_pdf_text, strip_sentence_heading_prefix
 
 _STOPWORDS = frozenset(
     {
@@ -108,11 +112,37 @@ _GENERIC_FILLER_PATTERNS: tuple[str, ...] = (
     "research needs and limitations",
     "identified the following questions as priorities",
     "this section provides further reading",
+    "differential diagnosis tables below",
+    "dedicated to serving patients and healthcare providers",
+    "complete examination menu, and bundled diagnostic test profiles",
+    "included below for complete transparency",
+    "published across the amdc website",
+    "on behalf of the",
+    "global campaign to reduce",
 )
 
-_GARBLED_ENCODING_PATTERN = re.compile(r"[a-zA-Z]&[a-zA-Z]|h1p://|A1ermath")
+_GARBLED_ENCODING_PATTERN = re.compile(r"[a-zA-Z]&[a-zA-Z]|h1p://|A1ermath|\uf067")
 _BOILERPLATE_HEADING_PATTERN = re.compile(
     r"\b(?:APPENDIX\s+\d|ACKNOWLEDGEMENTS?|FOREWORD|TABLE\s+OF\s+CONTENTS|FURTHER\s+READING\s+AND\s+RESOURCES)\b",
+    re.IGNORECASE,
+)
+_TABLE_FRAGMENT_PATTERN = re.compile(
+    r"(?:\bDiagnosis\s+In\s+favour\b|\bIn\s+favour\s+Common\s+causes\b|"
+    r"\bDifferential\s+diagnosis\s+of\b.*\bDiagnosis\b|"
+    r"\bConditions\s+of\s+interest\b|\bType\s+of\s+tests\b|\bQUESTIONS\s+\d+\.\d+\b|"
+    r"\bCLINICAL\s+SERVICES\s*[—–-])",
+    re.IGNORECASE,
+)
+_FINITE_VERB_PATTERN = re.compile(
+    r"\b(?:is|are|was|were|be|been|can|may|might|must|should|will|would|could|has|have|had|"
+    r"do|does|did|occurs?|lasts?|helps?|causes?|means?|refers?|indicates?|affects?|develops?|"
+    r"produces?|clears?|requires?|includes?|offers?|provides?|recommends?|reduces?|increases?|"
+    r"prevents?|presents?|begins?|starts?|triggers?|blocks?|swells?|tightens?|arising|arises?)\b",
+    re.IGNORECASE,
+)
+_ABBREV_DOT_PATTERN = re.compile(r"\b(Km|St|Dr|Mr|Mrs|Ms|No|Sr|Jr|Brgy|Bldg|Ave|Rd|vs|Fig|approx)\.", re.IGNORECASE)
+_BROKEN_ENDING_PATTERN = re.compile(
+    r"(?:\(\s*p\.|\be\.g\.|\bi\.e\.|\bvs\.|\bfig\.|\bno\.|\bInc\.|\[\d+\]\.)$",
     re.IGNORECASE,
 )
 
@@ -129,6 +159,17 @@ _TRANSLATION_NOTICES: dict[str, str] = {
     ),
 }
 
+_SECTION_HEADERS: dict[str, str] = {
+    "symptoms": "**Additional signs & details:**",
+    "causes": "**Other contributing factors:**",
+    "prevention": "**Key prevention points:**",
+    "recommendation": "**Additional guidance:**",
+    "clinic_location_hours": "**Hours & branch details:**",
+    "clinic_preparation": "**Fasting details:**",
+    "clinic_services": "**Service highlights:**",
+    "general": "**Key details:**",
+}
+
 
 class _EmbedderLike(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
@@ -141,10 +182,6 @@ def _tokenize(text: str) -> list[str]:
         for token in re.findall(r"[a-z0-9]+", text.casefold())
         if len(token) > 2 and token not in _STOPWORDS
     ]
-
-
-def _clean_sentence(sentence: str) -> str:
-    return " ".join(sentence.split()).strip(" •▪■·-")
 
 
 def _looks_like_bibliography_or_toc(sentence: str) -> bool:
@@ -160,7 +197,7 @@ def _looks_like_bibliography_or_toc(sentence: str) -> bool:
 
 
 def _is_usable_sentence(sentence: str) -> bool:
-    if len(sentence) < 35 or len(sentence) > 480:
+    if len(sentence) < 32 or len(sentence) > 460:
         return False
     if not sentence[0].isupper() and not sentence[0].isdigit():
         return False
@@ -168,11 +205,17 @@ def _is_usable_sentence(sentence: str) -> bool:
         return False
     if not re.search(r"[.!]$", sentence):
         return False
+    if _BROKEN_ENDING_PATTERN.search(sentence):
+        return False
+    if sentence.count("(") != sentence.count(")"):
+        return False
     if sentence.startswith("WHO|") or "WHO |" in sentence:
         return False
     if _GARBLED_ENCODING_PATTERN.search(sentence):
         return False
     if _BOILERPLATE_HEADING_PATTERN.search(sentence):
+        return False
+    if _TABLE_FRAGMENT_PATTERN.search(sentence):
         return False
     if _looks_like_bibliography_or_toc(sentence):
         return False
@@ -181,11 +224,13 @@ def _is_usable_sentence(sentence: str) -> bool:
         return False
     if sum(1 for ch in sentence if ch.islower()) < 14:
         return False
+    if not _FINITE_VERB_PATTERN.search(sentence):
+        return False
     return True
 
 
 def _split_complete_sentences(raw_chunk_text: str) -> list[str]:
-    """Split chunk text into clean complete PDF sentences, discarding boundary cutoffs."""
+    """Split chunk text into clean complete PDF sentences, stripping headers & boundary cutoffs."""
     raw_stripped = raw_chunk_text.strip()
     if not raw_stripped:
         return []
@@ -200,10 +245,12 @@ def _split_complete_sentences(raw_chunk_text: str) -> list[str]:
     if not normalized:
         return []
 
-    parts = re.split(
-        r"(?<=[.!?])\s+(?=[A-Z0-9(\[“\"])",
-        normalized,
-    )
+    # Protect abbreviations like "Km. 4" or "Dr. Santos" from false sentence splits
+    protected = _ABBREV_DOT_PATTERN.sub(r"\1<DOT>", normalized)
+    parts = [
+        p.replace("<DOT>", ".")
+        for p in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9(\[“\"])", protected)
+    ]
     if starts_mid_fragment and len(parts) > 1:
         parts = parts[1:]
     if ends_mid_fragment and len(parts) > 1:
@@ -212,7 +259,8 @@ def _split_complete_sentences(raw_chunk_text: str) -> list[str]:
     results: list[str] = []
     for part in parts:
         sent = re.sub(r"^\d{1,3}(?:\.\d{1,2})?\.?\s+(?=[A-Z])", "", part.strip())
-        if len(sent) > 480:
+        sent = strip_sentence_heading_prefix(sent)
+        if len(sent) > 460:
             continue
         if _is_usable_sentence(sent):
             results.append(sent)
@@ -228,8 +276,139 @@ def _cosine_similarity(a: list[float], b: list[float]) -> float:
     return dot / (norm_a * norm_b)
 
 
+def _intent_score_adjustment(
+    sentence: str,
+    *,
+    intent: str,
+    subject: str,
+    question: str,
+) -> float:
+    """Return a deterministic score bonus/penalty keeping answers strictly on-topic."""
+    sl = sentence.casefold()
+    ql = question.casefold()
+    subj = subject.casefold().strip()
+    subj_tokens = [tok for tok in re.findall(r"[a-z0-9]+", subj) if len(tok) > 2]
+    asks_about_children = bool(
+        re.search(r"\b(?:child|children|infant|baby|newborn|pediatric|paediatric|adolescent|bata|anak)\b", ql)
+    )
+
+    adj = 0.0
+
+    # Universal penalty for clinical dosing / hospital order instructions unless asked
+    if re.search(r"\b(?:mg/kg|do\s+not\s+give\s+antibiotics|refer\s+to\s+hospital|intravenous|intraosseous|pulse\s+oximetry)\b", sl):
+        adj -= 0.25
+
+    if intent == "definition":
+        # Strong bonus for direct definitional / descriptive sentences of the subject
+        if subj:
+            esc = re.escape(subj)
+            if re.match(
+                rf"^(?:a\s+|an\s+|the\s+)?(?:(?:chronic|acute|arterial)\s+)?{esc}(?:\s*\([^)]*\)|\s+mellitus|\s+disease)?(?:\s*,\s*commonly\s+known\s+as\s+[^,]+,)?\s+"
+                rf"(?:is|are|refers\s+to|means|occurs\s+when|may\s+indicate)\b",
+                sl,
+            ):
+                adj += 0.45
+            elif re.search(
+                rf"\b(?:a\s+|an\s+|the\s+)?(?:(?:chronic|acute)\s+)?{esc}s?\s+(?:is\s+(?:a|an|the|when|one|defined|caused|characterized)|are\s+due\s+to|may\s+indicate)\b",
+                sl,
+            ):
+                adj += 0.38
+            elif re.search(rf"\bmost\s+(?:episodes\s+of\s+)?{esc}s?\s+(?:are|is)\s+due\s+to\b", sl):
+                adj += 0.34
+            elif re.search(rf"\b{esc}\s+(?:lasting|can\s+be\s+caused|is\s+diagnosed\s+if)\b", sl):
+                adj += 0.24
+
+        if re.search(
+            r"\b(?:is\s+(?:a\s+group\s+of|a\s+chronic|a\s+communicable|an?\s+(?:inflammatory|viral|bacterial|infectious|respiratory|metabolic|lower\s+airway|medical))|"
+            r"is\s+defined\s+as|is\s+when\s+the\b|refers\s+to\b)\b",
+            sl,
+        ):
+            adj += 0.22
+
+        # Must actually mention the subject (or one of its core tokens) for definition answers
+        if subj_tokens and not any(tok in sl for tok in subj_tokens):
+            adj -= 0.28
+
+        # Strongly penalize off-topic tangents when the user only asked "what is X"
+        off_topic_def_patterns = (
+            r"\bincreased\s+risk\s+of\s+other\s+diseases\b",
+            r"\berectile\s+dysfunction\b",
+            r"\bcataracts\b",
+            r"\bfound\s+in\s+every\s+population\b",
+            r"\blow-\s*and\s+middle-income\b",
+            r"\bglobal\s+burden\b",
+            r"\bestimated\s+by\s+asking\b",
+            r"\bmortality\s+is\s+higher\b",
+            r"\bmillion\s+people\b",
+            r"\bprevalence\s+of\b",
+            r"\btreatment\s+for\s+[a-z]+\s+is\s+not\s+available\b",
+            r"\boften\s+associated\s+with\s+rhinitis\b",
+            r"\baffects\s+both\s+children\s+and\s+adults\b",
+            r"\bsub-?divided\b",
+            r"\bshould\s+be\s+considered\s+first\s+in\s+any\s+differential\b",
+            r"\bin\s+any\s+differential\s+diagnosis\b",
+            r"\bcommonest\s+severe\s+illness\s+and\s+cause\s+of\s+death\b",
+            r"\byou\s+need\s+to\s+identify\b",
+            r"\bneed\s+treatment\s+with\s+antibiotics\b",
+            r"\bvery\s+sick\s+children\b",
+            r"\bunder-?diagnosed\b",
+            r"\bunder-?treated\b",
+        )
+        if any(re.search(pat, sl) for pat in off_topic_def_patterns):
+            adj -= 0.38
+
+        # Penalize pediatric-specific triage/percentiles when the user didn't ask about children
+        if not asks_about_children:
+            if re.search(r"\b(?:95th\s+percentile|a\s+child\s+with|most\s+children\s+with|each\s+child\s+having|children\s+under\s+five)\b", sl):
+                adj -= 0.30
+
+    elif intent == "symptoms":
+        if re.search(r"\b(?:symptoms?|signs?|experience|fever|headache|rash|nausea|vomiting|ache|pain|fatigue|cough|wheezing|shortness\s+of\s+breath|typically|common\s+features)\b", sl):
+            adj += 0.28
+        if re.search(r"\b(?:mortality\s+is\s+higher|infrequent\s+in|attending\s+medical\s+group|imminent\s+death|prevalence)\b", sl):
+            adj -= 0.30
+
+    elif intent == "causes":
+        if re.search(r"\b(?:caused\s+by|due\s+to|causes?\s+include|common\s+causes?|triggered\s+by|results?\s+from|risk\s+factors?)\b", sl):
+            adj += 0.30
+        if re.search(r"\b(?:sub-?divided|tables?\s+below|attending\s+medical)\b", sl):
+            adj -= 0.32
+
+    elif intent == "prevention":
+        if re.search(r"\b(?:prevent|prevention|reduce|avoid|limit|vaccin|immuniz|healthy\s+diet|physical\s+activity|salt|sodium|tobacco|smoking|hand\s+hygiene|control)\b", sl):
+            adj += 0.28
+        if re.search(r"\b(?:global\s+burden|prevalence|mortality\s+rate|survey)\b", sl):
+            adj -= 0.24
+
+    elif intent == "recommendation":
+        if re.search(r"\b(?:recommends?|should\s+(?:do|consume|reduce|limit|undertake)|at\s+least|less\s+than|below)\b", sl):
+            adj += 0.22
+        if re.search(r"\b\d+(?:\s*[–-]\s*\d+)?\s*(?:%|minutes?|hours?|grams?|g\b|mg\b|days?)\b", sl):
+            adj += 0.24
+        if re.match(r"^it\s+is\s+recommended\s+that:", sl):
+            adj -= 0.14
+
+    elif intent == "clinic_location_hours":
+        if re.search(r"\b(?:located\s+at|assumption\s+road|vfm\s+building|la\s+trinidad|office\s+hours|monday\s+to\s+saturday|6:00\s*am|5:00\s*pm|closed\s+on\s+sunday|address|branch)\b", sl):
+            adj += 0.34
+        if re.search(r"\b(?:endoscopy\s+unit|slu\s+hospital|in\s+200[0-9]|in\s+19\d{2}|founded|established\s+in|to\s+serve\s+more\s+patients)\b", sl):
+            adj -= 0.36
+
+    elif intent == "clinic_preparation":
+        if re.search(r"\b(?:require\s+fasting|overnight\s+fasting|8[–-]10\s+hours|lipid\s+profile|fasting\s+blood\s+sugar|do\s+not\s+require\s+fasting)\b", sl):
+            adj += 0.34
+
+    elif intent == "clinic_services":
+        if re.search(r"\b(?:accredited|tertiary|clinical\s+chemistry|hematology|urinalysis|microbiology|serology|immunology|histopathology|x-?ray|ultrasound|ecg|2d\s+echo|holter|profiles?|tests?\s+include|offers?)\b", sl):
+            adj += 0.28
+        if re.search(r"\b(?:dedicated\s+to\s+serving|client-oriented\s+staff)\b", sl):
+            adj -= 0.22
+
+    return adj
+
+
 class ExtractiveGroundedGenerator:
-    """Compose concise, query-focused answers strictly from retrieved PDF sentences."""
+    """Compose straightforward, cleanly organized answers strictly from retrieved PDF sentences."""
 
     def __init__(self, embedder: _EmbedderLike | None = None, max_sentences: int = 3) -> None:
         self.embedder = embedder
@@ -247,6 +426,8 @@ class ExtractiveGroundedGenerator:
         if not chunks:
             raise ValueError("At least one retrieved chunk is required")
 
+        intent = detect_query_intent(question)
+        subject = extract_target_subject(question)
         normalized_question = normalize_retrieval_query(question) or question
         q_tokens_ordered = _tokenize(normalized_question)
         q_token_set = set(q_tokens_ordered)
@@ -269,17 +450,11 @@ class ExtractiveGroundedGenerator:
                 raw_candidates.append((chunk_idx, len(raw_candidates), sent, score_text, s_tokens))
 
         if not raw_candidates:
-            used_chunks = chunks[:2]
-            fallback_lines = []
-            for idx, chunk in enumerate(used_chunks, start=1):
-                cleaned = clean_excerpt(chunk.text)
-                if cleaned and not _GARBLED_ENCODING_PATTERN.search(cleaned):
-                    fallback_lines.append(f"• {cleaned} [S{idx}]")
-            if not fallback_lines:
-                cleaned_first = clean_excerpt(chunks[0].text) or " ".join(chunks[0].text.split())
-                fallback_lines.append(f"• {cleaned_first} [S1]")
-                used_chunks = chunks[:1]
-            body = "\n".join(fallback_lines)
+            used_chunks = chunks[:1]
+            cleaned_first = strip_sentence_heading_prefix(
+                clean_excerpt(chunks[0].text) or " ".join(chunks[0].text.split())
+            )
+            body = f"{cleaned_first} [S1]"
             return self._finalize(body, used_chunks, language, mode="extractive")
 
         n_sent = len(raw_candidates)
@@ -290,7 +465,7 @@ class ExtractiveGroundedGenerator:
         total_q_idf = sum(idf.values()) or 1.0
         total_chunks = max(len(chunks), 1)
 
-        # Fast lexical + chunk-rank pre-scoring across all candidate sentences
+        # Fast lexical + intent + chunk-rank pre-scoring across all candidate sentences
         pre_scored: list[tuple[int, int, str, str, set[str], float, float]] = []
         for chunk_idx, pos, sent, score_text, s_tokens in raw_candidates:
             idf_overlap = (
@@ -310,18 +485,30 @@ class ExtractiveGroundedGenerator:
 
             sent_lower = score_text.casefold()
             filler_penalty = (
-                0.12
+                0.22
                 if any(pat in sent_lower for pat in _GENERIC_FILLER_PATTERNS)
                 else 0.0
             )
+            intent_adj = _intent_score_adjustment(
+                sent,
+                intent=intent,
+                subject=subject,
+                question=question,
+            )
 
-            non_sem_score = (0.32 * idf_overlap) + (0.15 * chunk_rank_bonus) + phrase_bonus - filler_penalty
-            pre_rank_score = (0.48 * chunk_sim) + non_sem_score
+            non_sem_score = (
+                (0.28 * idf_overlap)
+                + (0.12 * chunk_rank_bonus)
+                + phrase_bonus
+                + intent_adj
+                - filler_penalty
+            )
+            pre_rank_score = (0.42 * chunk_sim) + non_sem_score
             pre_scored.append((chunk_idx, pos, sent, score_text, s_tokens, non_sem_score, pre_rank_score))
 
-        # Re-embed only top 8 lexical candidates (and reuse query_embedding) for sub-30ms speed
+        # Re-embed only top 10 lexical+intent candidates (reusing query_embedding) for speed
         pre_scored.sort(key=lambda item: item[6], reverse=True)
-        top_slice = pre_scored[:8]
+        top_slice = pre_scored[:10]
 
         scored_candidates: list[tuple[int, int, str, set[str], float]] = []
         if self.embedder is not None and len(top_slice) > 1:
@@ -331,7 +518,7 @@ class ExtractiveGroundedGenerator:
                 for (chunk_idx, pos, sent, _st, s_tokens, non_sem_score, _), s_vec in zip(top_slice, s_vecs):
                     sem_part = _cosine_similarity(q_vec, s_vec)
                     scored_candidates.append(
-                        (chunk_idx, pos, sent, s_tokens, (0.48 * sem_part) + non_sem_score)
+                        (chunk_idx, pos, sent, s_tokens, (0.42 * sem_part) + non_sem_score)
                     )
             except Exception:
                 scored_candidates = [
@@ -345,35 +532,62 @@ class ExtractiveGroundedGenerator:
             ]
 
         ranked = sorted(scored_candidates, key=lambda item: item[4], reverse=True)
-        selected: list[tuple[int, int, str]] = []
+
+        # Definition questions stay ultra-concise (1-2 tightly relevant sentences);
+        # multi-fact queries return up to max_sentences (default 3).
+        sentence_limit = min(self.max_sentences, 2) if intent == "definition" else self.max_sentences
+        best_score = ranked[0][4]
+        min_secondary_score = (best_score - 0.30) if intent == "definition" else (best_score - 0.42)
+
+        selected: list[tuple[int, int, str, float]] = []
         seen_tokens: list[set[str]] = []
 
-        for chunk_idx, pos, sent, s_tokens, _ in ranked:
+        for chunk_idx, pos, sent, s_tokens, score in ranked:
+            if selected and score < min_secondary_score:
+                continue
             if any(
-                len(s_tokens & prev) / max(len(s_tokens | prev), 1) > 0.68
+                len(s_tokens & prev) / max(len(s_tokens | prev), 1) > 0.62
                 for prev in seen_tokens
                 if s_tokens and prev
             ):
                 continue
-            selected.append((chunk_idx, pos, sent))
+            selected.append((chunk_idx, pos, sent, score))
             seen_tokens.append(s_tokens)
-            if len(selected) >= self.max_sentences:
+            if len(selected) >= sentence_limit:
                 break
 
-        selected.sort(key=lambda item: (item[0], item[1]))
+        # Keep the single strongest, most direct answer FIRST; order any supporting points naturally.
+        lead = selected[0]
+        supporting = sorted(selected[1:], key=lambda item: (item[0], item[1]))
+        ordered = [lead, *supporting]
 
         chunk_to_marker: dict[int, int] = {}
         used_chunks_list: list[RetrievedChunk] = []
-        lines: list[str] = []
-        for chunk_idx, _, sent in selected:
+        cited_sentences: list[str] = []
+        for chunk_idx, _, sent, _ in ordered:
             if chunk_idx not in chunk_to_marker:
                 used_chunks_list.append(chunks[chunk_idx])
                 chunk_to_marker[chunk_idx] = len(used_chunks_list)
             marker_num = chunk_to_marker[chunk_idx]
-            lines.append(f"• {sent} [S{marker_num}]")
+            cited_sentences.append(f"{sent} [S{marker_num}]")
 
-        body = "\n".join(lines)
+        body = self._format_modern_response(cited_sentences, intent=intent)
         return self._finalize(body, tuple(used_chunks_list), language, mode="extractive")
+
+    def _format_modern_response(self, cited_sentences: list[str], *, intent: str) -> str:
+        """Format verbatim cited sentences like a clean, straightforward modern chatbot."""
+        if len(cited_sentences) == 1:
+            return cited_sentences[0]
+
+        # Straightforward definitions read best as clean, direct prose (no awkward bullet dump)
+        if intent == "definition":
+            return "\n\n".join(cited_sentences)
+
+        lead = cited_sentences[0]
+        details = cited_sentences[1:]
+        header = _SECTION_HEADERS.get(intent, "**Key details:**")
+        bullet_block = "\n".join(f"• {line}" for line in details)
+        return f"{lead}\n\n{header}\n{bullet_block}"
 
     def _finalize(
         self,

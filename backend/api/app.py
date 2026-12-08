@@ -260,7 +260,7 @@ class ChatService:
             if "query_text" in search_params:
                 return self.store.search(
                     emb,
-                    top_k=max(self.top_k, 6),
+                    top_k=max(self.top_k, 8),
                     query_text=text,
                 )  # type: ignore[call-arg]
             return self.store.search(emb, top_k=self.top_k)

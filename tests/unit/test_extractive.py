@@ -97,3 +97,59 @@ def test_extractive_generator_strips_who_running_headers_and_hyphens() -> None:
     assert "recom- mends" not in result.text
     assert "WHO recommends a reduced intake of free sugars" in result.text
     assert "less than 10%" in result.text
+
+
+def test_definition_query_returns_direct_clean_prose_without_pdf_headers() -> None:
+    chunk = _sample_chunk(
+        "Introduction Definition of diabetes Diabetes mellitus, commonly known as diabetes, "
+        "is a group of metabolic disorders characterized by the presence of hyperglycaemia in the absence of treatment. "
+        "People with diabetes are also at increased risk of other diseases, including cataracts and erectile dysfunction. "
+        "Epidemiology and global burden of diabetes Diabetes is found in every population in the world."
+    )
+    generator = ExtractiveGroundedGenerator()
+    result = generator.generate("what is diabetes", (chunk,))
+    assert "Introduction Definition of diabetes" not in result.text
+    assert "erectile dysfunction" not in result.text
+    assert "found in every population" not in result.text
+    assert result.text.startswith("Diabetes mellitus, commonly known as diabetes")
+    assert not result.text.startswith("• ")
+    assert "[S1]" in result.text
+
+
+def test_clean_pdf_text_repairs_ligature_splits_and_strips_reference_parens() -> None:
+    raw = (
+        "Asthma is a chronic infl ammatory disorder of the airways, associated with variable "
+        "airfl ow obstruction (50). See details (Table 30, p. 180)."
+    )
+    cleaned = clean_pdf_text(raw)
+    assert "inflammatory" in cleaned
+    assert "airflow" in cleaned
+    assert "(50)" not in cleaned
+    assert "Table 30" not in cleaned
+
+
+def test_multi_fact_query_formats_with_lead_paragraph_and_section_bullets() -> None:
+    chunk = _sample_chunk(
+        "According to AMDC FAQs, the tests that require fasting are Lipid Profile (cholesterol, HDL, LDL, and triglycerides), "
+        "Glucose or Fasting Blood Sugar (FBS), and Whole Abdomen Ultrasound. "
+        "Certain blood tests require 8–10 hours of overnight fasting. "
+        "All other tests not mentioned above do not require fasting."
+    )
+    generator = ExtractiveGroundedGenerator()
+    result = generator.generate("What tests require fasting at AMDC?", (chunk,))
+    assert "**Fasting details:**" in result.text
+    assert "\n• " in result.text
+    assert not result.text.startswith("• ")
+    assert "Lipid Profile" in result.text
+
+
+def test_extractive_generator_rejects_broken_differential_diagnosis_table_rows() -> None:
+    chunk = _sample_chunk(
+        "463 6.20 HEADACHE Diagnosis In favour Common causes Migraine (p. "
+        "Headache is commonly caused by tension, migraine, or viral illness including acute sinusitis."
+    )
+    generator = ExtractiveGroundedGenerator()
+    result = generator.generate("what causes headache", (chunk,))
+    assert "Diagnosis In favour" not in result.text
+    assert "(p." not in result.text
+    assert "Headache is commonly caused by" in result.text

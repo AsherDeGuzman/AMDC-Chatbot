@@ -409,6 +409,33 @@
     });
   }
 
+  function appendFormattedInline(parent, text) {
+    const tokenPattern = /(\*\*[^*]+\*\*|\[S\d+\])/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = tokenPattern.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      }
+      const token = match[0];
+      if (token.startsWith("**") && token.endsWith("**")) {
+        const strong = document.createElement("strong");
+        strong.textContent = token.slice(2, -2);
+        parent.appendChild(strong);
+      } else {
+        const cite = document.createElement("span");
+        cite.className = "inline-cite";
+        cite.textContent = token.slice(1, -1);
+        cite.title = "Source " + token.slice(1, -1);
+        parent.appendChild(cite);
+      }
+      lastIndex = tokenPattern.lastIndex;
+    }
+    if (lastIndex < text.length) {
+      parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+  }
+
   function renderProse(container, text) {
     container.replaceChildren();
     const lines = (text || "").split(/\r?\n/);
@@ -426,12 +453,18 @@
           container.appendChild(currentList);
         }
         const li = document.createElement("li");
-        li.textContent = line.slice(2).trim();
+        appendFormattedInline(li, line.slice(2).trim());
         currentList.appendChild(li);
+      } else if (/^\*\*[^*]+:\*\*$/.test(line)) {
+        currentList = null;
+        const label = document.createElement("div");
+        label.className = "prose-section-label";
+        label.textContent = line.slice(2, -2);
+        container.appendChild(label);
       } else {
         currentList = null;
         const p = document.createElement("p");
-        p.textContent = line;
+        appendFormattedInline(p, line);
         container.appendChild(p);
       }
     });
@@ -701,7 +734,9 @@
           return;
         }
         stopSpeech();
-        const utter = new SpeechSynthesisUtterance((data.answer || "").replace(/\[S\d+\]/g, ""));
+        const utter = new SpeechSynthesisUtterance(
+          (data.answer || "").replace(/\[S\d+\]/g, "").replace(/\*\*/g, "")
+        );
         utter.lang = settings.language === "en" ? "en-US" : "fil-PH";
         utter.onend = () => {
           if (activeSpeechBtn === listenBtn) {

@@ -519,6 +519,67 @@ def expand_clinical_synonyms(text: str) -> str:
     return " ".join(deduped)
 
 
+_DEFINITION_QUERY_PATTERN = re.compile(
+    r"^\s*(?:(?:can\s+you\s+)?(?:define|describe|explain)\s+|"
+    r"what(?:'s|\s+is|\s+are)\s+(?:a\s+|an\s+|the\s+)?|"
+    r"meaning\s+of\s+|ano\s+(?:ba\s+)?ang\s+)",
+    re.IGNORECASE,
+)
+
+_NON_DEFINITION_FACET_PATTERN = re.compile(
+    r"\b(?:symptom|symptoms|sign|signs|cause|causes|caused|prevent|prevention|"
+    r"treatment|treatments|recommend|recommendations|guideline|guidelines|"
+    r"fasting|test|tests|service|services|hour|hours|location|located|address|"
+    r"branch|branches|doctor|doctors|price|cost|fee|how\s+much|how\s+many|"
+    r"risk\s+factors?|complications?)\b",
+    re.IGNORECASE,
+)
+
+
+def detect_query_intent(question: str) -> str:
+    """Classify the user's question into a focused clinical/operational intent."""
+    text = " ".join(question.strip().split())
+    lower = text.casefold()
+
+    if re.search(r"\b(?:fasting|fast\s+before|prepare\s+for|preparation)\b", lower):
+        return "clinic_preparation"
+    if re.search(r"\b(?:where\s+is|location|located|address|branch|branches|office\s+hours?|opening\s+hours?|clinic\s+hours?|directions|contact)\b", lower):
+        return "clinic_location_hours"
+    if re.search(r"\bamdc\b", lower) and re.search(r"\b(?:service|services|laboratory|lab\b|imaging|cardiology|x-?ray|ultrasound|ecg|doctor|doctors|specialist|test\s+menu|profiles?)\b", lower):
+        return "clinic_services"
+    if re.search(r"\b(?:symptom|symptoms|sign|signs)\b", lower):
+        return "symptoms"
+    if re.search(r"\b(?:what\s+causes?|causes?\s+of|why\s+do\s+(?:people|you)\s+get|reason\s+for)\b", lower):
+        return "causes"
+    if re.search(r"\b(?:prevent|prevention|avoid|reduce\s+(?:the\s+)?risk|lower\s+(?:my\s+|the\s+)?risk)\b", lower):
+        return "prevention"
+    if re.search(r"\b(?:how\s+much|how\s+many|recommended|recommendations?|daily\s+limit|guidelines?)\b", lower):
+        return "recommendation"
+    if _DEFINITION_QUERY_PATTERN.match(text) and not _NON_DEFINITION_FACET_PATTERN.search(text):
+        return "definition"
+    return "general"
+
+
+def extract_target_subject(question: str) -> str:
+    """Extract the clean main health topic/subject from a user question."""
+    cleaned = " ".join(question.strip().split()).strip(" ?!.,")
+    if not cleaned:
+        return ""
+    candidate = _GREETING_PREFIX.sub("", cleaned).strip()
+    candidate = _TRAILING_CASUAL_SUFFIX.sub("", candidate.strip(" ?!.,")).strip(" ?!.,")
+    candidate = re.sub(
+        r"^(?:(?:can|could|would)\s+you\s+)?(?:please\s+)?"
+        r"(?:what(?:'s|\s+is|\s+are)\s+(?:(?:the\s+)?(?:symptoms?|signs?|causes?|meaning|definition)\s+of\s+)?|"
+        r"what\s+causes?\s+|(?:define|describe|explain(?:\s+to\s+me)?|tell\s+me\s+(?:more\s+)?about)\s+|"
+        r"how\s+(?:to|can\s+(?:i|we|you))\s+prevent\s+|ano\s+(?:ba\s+)?ang\s+)",
+        "",
+        candidate,
+        flags=re.IGNORECASE,
+    ).strip()
+    candidate = re.sub(r"^(?:a|an|the)\s+", "", candidate, flags=re.IGNORECASE).strip(" ?!.,")
+    return candidate or cleaned
+
+
 def normalize_retrieval_query(question: str) -> str:
     """Strip conversational wrappers and align layperson/multilingual terms with WHO prose.
 
@@ -528,6 +589,13 @@ def normalize_retrieval_query(question: str) -> str:
     cleaned = " ".join(question.strip().split())
     if not cleaned or is_logistics_or_clinic_query(cleaned):
         return cleaned
+
+    # Keep concise English definition queries like "what is a cough" focused on
+    # describing cough rather than expanding into severe pediatric triage terms.
+    if detect_query_intent(cleaned) == "definition" and re.search(r"\bcough(?:ing)?\b", cleaned, re.I):
+        subject = extract_target_subject(cleaned)
+        if subject and subject.casefold() in {"cough", "coughing", "chronic cough"}:
+            return f"what is {subject.casefold()}"
 
     candidate = _GREETING_PREFIX.sub("", cleaned).strip()
     candidate = _TRAILING_CASUAL_SUFFIX.sub("", candidate.strip(" ?!.,")).strip(" ?!.,")
